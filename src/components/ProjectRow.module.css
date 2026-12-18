@@ -121,7 +121,8 @@
 
 .sign {
   position: relative;
-  align-self: center;
+  align-self: start;
+  margin-top: clamp(0.6rem, 1.1vw, 0.95rem);
   width: 11px;
   height: 11px;
   flex: none;
@@ -257,8 +258,6 @@
   .sign {
     grid-column: 3;
     grid-row: 1;
-    margin-top: 0.7rem;
-    align-self: start;
   }
 }
 
