@@ -204,14 +204,14 @@ export const cv: readonly CvEntry[] = [
     id: `tqs`,
     group: `engagement`,
     de: {
-      title: `Mitgründer`,
+      title: `Mitgründer & Vereinsvorstand`,
       org: `Tübingen Quant Society e.V.`,
       period: `Juli 2026 - heute`,
       detail: `Mitgründung einer studentischen Initiative für Quant Finance und algorithmischen Trading.`,
       points: [`Konzept und Hochschulregistrierung`, `Website und Mitgliederverwaltung`],
     },
     en: {
-      title: `Founding Partner`,
+      title: `Founding Partner & Executive Board Member`,
       org: `Tübingen Quant Society e.V.`,
       period: `Jul 2026 - present`,
       detail: `Co-founded a student initiative for quant finance and algorithmic trading.`,

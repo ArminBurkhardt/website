@@ -38,7 +38,7 @@ const de: Dict = {
       { label: 'Rolle', value: 'Machine Learning Engineer, DenkBox GmbH' },
       { label: 'Fokus', value: 'ML- und LLM-Systeme · ML in Medizin und Recht · Quant Finance' },
       { label: 'Stipendium', value: 'Studienstiftung des deutschen Volkes' },
-      { label: 'Initiative', value: 'Tübingen Quant Society, Mitgründer' },
+      { label: 'Initiative', value: 'Tübingen Quant Society e.V., Mitgründer & Vorstand' },
     ],
   },
   cv: {
@@ -147,7 +147,7 @@ const en: Dict = {
       { label: 'Role', value: 'Machine Learning Engineer, DenkBox GmbH' },
       { label: 'Focus', value: 'ML & LLM systems · ML in medicine and law · Quant finance' },
       { label: 'Scholarship', value: 'German Academic Scholarship Foundation' },
-      { label: 'Initiative', value: 'Tübingen Quant Society, Founding Partner' },
+      { label: 'Initiative', value: 'Tübingen Quant Society e.V., Founding Partner & Board' },
     ],
   },
   cv: {
