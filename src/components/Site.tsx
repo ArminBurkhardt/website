@@ -1,7 +1,6 @@
 import type { Locale } from '@/content/types';
 import { getDict } from '@/content/site';
 import { LatticeProvider } from './Lattice/LatticeContext';
-import { Lattice } from './Lattice/Lattice';
 import { Chrome } from './Chrome';
 import { Hero } from './Hero';
 import { Intro } from './Intro';
@@ -19,7 +18,6 @@ export function Site({ locale }: { locale: Locale }) {
       <a className={styles.skip} href="#start">
         {dict.a11y.skipToContent}
       </a>
-      <Lattice dict={dict} />
       <Chrome dict={dict} locale={locale} />
       <main>
         <Hero dict={dict} />
