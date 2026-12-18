@@ -75,8 +75,6 @@ export type Dict = {
     positioning: string;
     scroll: string;
     /** Caption for the background diagram, e.g. `Fig. 1` plus one sentence. */
-    figureLabel: string;
-    figure: string;
   };
   intro: { index: string; label: string; body: string; facts: Fact[] };
   cv: {

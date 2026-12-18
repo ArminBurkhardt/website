@@ -4,7 +4,7 @@ const de: Dict = {
   meta: {
     title: 'Armin Burkhardt',
     description:
-      'Informatikstudent und Machine Learning Engineer in Tübingen. ML- und LLM-Systeme sowie ihr Einsatz in Medizin, Recht und Finanzen.',
+      'Informatikstudent und Machine Learning Engineer in Tübingen; ich entwickle ML- und LLM-Systeme für Bereiche wie Medizin, Recht und Finanzen.',
   },
   a11y: {
     skipToContent: 'Zum Inhalt springen',
@@ -12,27 +12,25 @@ const de: Dict = {
     themeToDark: 'Zur dunklen Ansicht wechseln',
     localeSwitch: 'Switch to English',
     latticeAlt:
-      'Dekorative Darstellung eines Routing-Netzwerks mit den Endpunkten Quant, ML, Recht und Barrierefreiheit.',
+      'Dekorative Grafik eines Routing-Netzwerks mit vier Endpunkten: Quant, ML, Recht und Barrierefreiheit.',
   },
   notFound: {
-    metaTitle: 'Seite nicht gefunden - Armin Burkhardt',
+    metaTitle: 'Seite nicht gefunden · Armin Burkhardt',
     heading: 'Seite nicht gefunden',
-    body: 'Diese Seite existiert nicht - oder nicht mehr.',
+    body: 'Diese Seite existiert nicht (oder nicht mehr).',
     home: 'Zur Startseite',
   },
   hero: {
-    kicker: 'Informatikstudent · Tübingen',
+    kicker: 'Informatikstudent · Universität Tübingen',
     name: 'Armin Burkhardt',
     positioning:
-      'Ich baue ML- und LLM-Systeme und interessiere mich dafür, sie dort einzusetzen, wo Fehler teuer sind: in Medizin, Recht und Finanzen.',
+      'Ich entwickle ML- und LLM-Systeme; besonders interessiert mich ihr Einsatz dort, wo Fehler teuer sind, wie in Medizin, Recht und Finanzen.',
     scroll: 'Scrollen',
-    figureLabel: 'Abb. 1',
-    figure: 'Sparse Routing: Ein Gate leitet jedes Signal nur über wenige Pfade weiter.',
   },
   intro: {
     index: '01',
     label: 'Über mich',
-    body: 'Ich studiere Informatik in Tübingen. Am meisten interessiert mich, was passiert, wenn moderne Machine Learning Modelle in Bereiche kommen, in denen es komplex wird und Fehler teuer sind - Finanzen, Recht, Medizin, etc. Parallel baue ich mit meinem Mitgründer die Tübingen Quant Society auf, eine studentische Initiative, die genau die Lücke zwischen Theorie und Praxis schließt.',
+    body: 'Ich studiere Informatik an der Universität Tübingen und arbeite als Machine Learning Engineer bei der DenkBox GmbH. Besonders interessiert mich, wie sich moderne Machine-Learning-Modelle in komplexen Bereichen bewähren, in denen Fehler teuer sind (wie Finanzen, Recht oder Medizin). Darüber hinaus baue ich mit meinem Mitgründer die Tübingen Quant Society auf; als studentische Initiative schließen wir dort die Lücke zwischen Theorie und Praxis.',
     facts: [
       { label: 'Studium', value: 'B.Sc. Informatik, Universität Tübingen, 2024 - 2027' },
       { label: 'Rolle', value: 'Machine Learning Engineer, DenkBox GmbH' },
@@ -113,7 +111,7 @@ const en: Dict = {
   meta: {
     title: 'Armin Burkhardt',
     description:
-      'Computer science student and machine learning engineer in Tübingen. ML and LLM systems, and putting them to work in medicine, law and finance.',
+      'Computer science student and machine learning engineer in Tübingen; I build ML and LLM systems for domains like medicine, law and finance.',
   },
   a11y: {
     skipToContent: 'Skip to content',
@@ -121,31 +119,29 @@ const en: Dict = {
     themeToDark: 'Switch to dark appearance',
     localeSwitch: 'Auf Deutsch wechseln',
     latticeAlt:
-      'Decorative rendering of a routing network terminating in Quant, ML, Law and Access.',
+      'Decorative graphic of a routing network with four endpoints: Quant, ML, Law and Access.',
   },
   notFound: {
-    metaTitle: 'Page not found - Armin Burkhardt',
+    metaTitle: 'Page not found · Armin Burkhardt',
     heading: 'Page not found',
-    body: 'This page does not exist - or does not exist any more.',
+    body: 'This page does not exist (or no longer exists).',
     home: 'Back to the start page',
   },
   hero: {
-    kicker: 'Computer Science Student · Tübingen',
+    kicker: 'Computer Science Student · University of Tübingen',
     name: 'Armin Burkhardt',
     positioning:
-      'I build ML and LLM systems, and I care most about putting them to work where mistakes are expensive: medicine, law and finance.',
+      'I build ML and LLM systems; I am most interested in using them where mistakes are expensive, like medicine, law and finance.',
     scroll: 'Scroll',
-    figureLabel: 'Fig. 1',
-    figure: 'Sparse routing: a gate sends each signal down only a few paths.',
   },
   intro: {
     index: '01',
     label: 'About',
-    body: 'I study computer science in Tübingen. What interests me most is what happens when modern machine learning models reach complex domains where mistakes are expensive - trading, law, medicine, etc. Alongside that I am building the Tübingen Quant Society with a fellow student, a student initiative that closes exactly that gap between theory and practice.',
+    body: 'I study computer science at the University of Tübingen and work as a machine learning engineer at DenkBox GmbH. I am most interested in how modern machine learning models hold up in complex domains where mistakes are expensive (like finance, law or medicine). Alongside that, I am building the Tübingen Quant Society with my co-founder; as a student initiative, we close the gap between theory and practice.',
     facts: [
       { label: 'Studies', value: 'B.Sc. Computer Science, University of Tübingen, 2024 - 2027' },
       { label: 'Role', value: 'Machine Learning Engineer, DenkBox GmbH' },
-      { label: 'Focus', value: 'ML & LLM systems · ML in medicine and law · Quant finance' },
+      { label: 'Focus', value: 'ML and LLM systems · ML in medicine and law · Quant finance' },
       { label: 'Scholarship', value: 'German Academic Scholarship Foundation' },
       { label: 'Initiative', value: 'Tübingen Quant Society e.V., Founding Partner & Board' },
     ],
@@ -169,7 +165,7 @@ const en: Dict = {
     site: 'Website',
     statusLive: 'Live',
     statusWip: 'In progress',
-    defaultPendingNote: 'The repository is releasing soon.',
+    defaultPendingNote: 'The repository will be published soon.',
   },
   skills: {
     index: '04',

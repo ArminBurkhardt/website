@@ -109,32 +109,11 @@
   }
 }
 
-/* Captions the background diagram the way a journal captions a figure. */
-.figure {
-  margin: 0;
-  max-width: 34rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--fg-muted);
-  text-align: right;
-}
-
-.figureLabel {
-  margin-right: 0.75rem;
-  padding-right: 0.75rem;
-  border-right: 1px solid var(--rule-strong);
-  color: var(--fg);
-}
-
 @media (max-width: 720px) {
   .foot {
     flex-direction: column-reverse;
     align-items: flex-start;
     gap: 1rem;
-  }
-
-  .figure {
-    text-align: left;
   }
 }
 

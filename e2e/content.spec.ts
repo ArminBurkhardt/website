@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 test('german hero renders name, kicker and positioning', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Armin Burkhardt');
-  await expect(page.getByText('Informatikstudent · Tübingen')).toBeVisible();
-  await expect(page.getByText(/Ich baue ML- und LLM-Systeme/)).toBeVisible();
+  await expect(page.getByText('Informatikstudent · Universität Tübingen')).toBeVisible();
+  await expect(page.getByText(/Ich entwickle ML- und LLM-Systeme/)).toBeVisible();
 });
 
 test('english hero renders the translated positioning', async ({ page }) => {

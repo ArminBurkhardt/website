@@ -5,7 +5,7 @@ test('all five projects are listed with taglines visible while collapsed', async
   const rows = page.getByTestId('project-row');
   await expect(rows).toHaveCount(5);
   await expect(
-    page.getByText('Studentische Initiative für Quantitative Finance und algorithmischen Handel.'),
+    page.getByText('Studentische Initiative für Quantitative Finance und algorithmischen Handel in Tübingen.'),
   ).toBeVisible();
 });
 
@@ -50,7 +50,7 @@ test('a project with a repo shows a link, one without shows the pending note', a
   await page.getByRole('button', { name: /Tiny Mixture-of-Experts LLM/ }).click();
   await expect(
     page.getByText(
-      'Aktuell im Training - das Repository wird veröffentlicht, sobald das Training durch ist.',
+      'Aktuell im Training; das Repository wird veröffentlicht, sobald das Training abgeschlossen ist.',
     ),
   ).toBeVisible();
 });

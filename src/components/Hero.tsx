@@ -25,10 +25,6 @@ export function Hero({ dict }: { dict: Dict }) {
           <span aria-hidden="true" className={styles.scrollLine} />
           {dict.hero.scroll}
         </p>
-        <p className={styles.figure}>
-          <span className={`mono ${styles.figureLabel}`}>{dict.hero.figureLabel}</span>
-          {dict.hero.figure}
-        </p>
       </div>
     </section>
   );

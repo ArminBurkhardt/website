@@ -138,7 +138,7 @@ open graph image is the exception; it reads static woff files from `@fontsource`
 
 ### Layout motifs
 
-- **Margin column**: `--margin-col` holds the `§01` section marks, CV group labels, project
+- **Margin column**: `--margin-col` holds the `01` section numbers, CV group labels, project
   numbers and skill labels. Text starts on one shared line to the right of it.
 - **Section heads**: a hairline with a registration tick, the mark, the heading and a count set
   like a figure legend (`n = 5`) where the section is a list.

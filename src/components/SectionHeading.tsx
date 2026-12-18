@@ -16,7 +16,7 @@ export function SectionHeading({
     <div className={styles.wrap}>
       <span className={styles.rule} aria-hidden="true" />
       <span className={`mono ${styles.mark}`} aria-hidden="true">
-        §{index}
+        {index}
       </span>
       <h2 id={id} className={styles.label}>
         {label}
