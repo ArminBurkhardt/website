@@ -7,6 +7,7 @@ import { Hero } from './Hero';
 import { Intro } from './Intro';
 import { Cv } from './Cv';
 import { Projects } from './Projects';
+import { Skills } from './Skills';
 import { Links } from './Links';
 import { Footer } from './Footer';
 import styles from './Site.module.css';
@@ -25,6 +26,7 @@ export function Site({ locale }: { locale: Locale }) {
         <Intro dict={dict} />
         <Projects dict={dict} locale={locale} />
         <Cv dict={dict} locale={locale} />
+        <Skills dict={dict} />
         <Links dict={dict} />
       </main>
       <Footer dict={dict} />

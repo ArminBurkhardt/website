@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import styles from './Chrome.module.css';
 
-const SECTION_IDS = ['start', 'intro', 'projects', 'cv', 'links'] as const;
+const SECTION_IDS = ['start', 'intro', 'projects', 'cv', 'skills', 'links'] as const;
 type SectionId = (typeof SECTION_IDS)[number];
 const LAST_INDEX = String(SECTION_IDS.length - 1).padStart(2, '0');
 
@@ -16,11 +16,12 @@ const SECTION_KEYS: Record<SectionId, keyof Dict['sections']> = {
   intro: 'intro',
   projects: 'projects',
   cv: 'cv',
+  skills: 'skills',
   links: 'links',
 };
 
 export function Chrome({ dict, locale }: { dict: Dict; locale: Locale }) {
-  const { theme, toggle, mounted } = useTheme();
+  const { theme, toggle } = useTheme();
   const active = useActiveSection(SECTION_IDS);
   const progressRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +69,7 @@ export function Chrome({ dict, locale }: { dict: Dict; locale: Locale }) {
             data-testid="theme-toggle"
             suppressHydrationWarning
           >
-            <span aria-hidden="true">{mounted && theme === 'light' ? '☀' : '☾'}</span>
+            <span aria-hidden="true" className={styles.themeIcon} />
           </button>
           <span className={`mono ${styles.locales}`}>
             <span data-testid="locale-current" aria-current="true">
@@ -86,8 +87,15 @@ export function Chrome({ dict, locale }: { dict: Dict; locale: Locale }) {
           </span>
         </nav>
       </header>
-      <p className={`mono ${styles.marker}`} data-testid="section-marker" aria-hidden="true">
-        {markerIndex} / {LAST_INDEX} - {dict.sections[SECTION_KEYS[activeId]]}
+      <p className={`mono ${styles.marker}`} aria-hidden="true">
+        <span className={styles.ticks}>
+          {SECTION_IDS.map((id) => (
+            <span key={id} className={styles.tick} data-active={id === activeId} />
+          ))}
+        </span>
+        <span data-testid="section-marker">
+          {markerIndex} / {LAST_INDEX} {dict.sections[SECTION_KEYS[activeId]]}
+        </span>
       </p>
     </>
   );

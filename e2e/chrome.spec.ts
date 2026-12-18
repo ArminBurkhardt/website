@@ -19,6 +19,8 @@ test('the section marker follows the scroll position', async ({ page }) => {
   await expect(page.getByTestId('section-marker')).toContainText('Start');
   await page.locator('#projects').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('section-marker')).toContainText('Projekte');
+  await page.locator('#skills').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('section-marker')).toContainText('04 / 05 Kenntnisse');
 });
 
 test('the progress bar advances as the page scrolls', async ({ page }) => {
