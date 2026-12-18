@@ -23,6 +23,7 @@ export function Projects({ dict, locale }: { dict: Dict; locale: Locale }) {
         index={dict.projects.index}
         label={dict.projects.label}
         id="projects-heading"
+        count={projects.length}
       />
       <ul className={styles.list}>
         {projects.map((project, index) => (

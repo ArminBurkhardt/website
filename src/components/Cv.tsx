@@ -25,7 +25,12 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
       className={styles.section}
       aria-labelledby="cv-heading"
     >
-      <SectionHeading index={dict.cv.index} label={dict.cv.label} id="cv-heading" />
+      <SectionHeading
+        index={dict.cv.index}
+        label={dict.cv.label}
+        id="cv-heading"
+        count={cv.length}
+      />
       <div className={styles.groups}>
         {CV_GROUPS.map((group) => {
           const entries = cv.filter((entry) => entry.group === group);
@@ -44,6 +49,11 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
                       // Staggers across the whole section, so later groups arrive after earlier ones.
                       style={{ '--i': cv.indexOf(entry) } as CSSProperties}
                     >
+                      <p className={`mono ${styles.meta}`}>
+                        <span className={styles.period}>{copy.period}</span>
+                        {copy.mode && <span>{copy.mode}</span>}
+                      </p>
+                      <span className={styles.rail} aria-hidden="true" />
                       <div className={styles.main}>
                         <h4 className={styles.title}>{copy.title}</h4>
                         <p className={styles.org}>{copy.org}</p>
@@ -67,10 +77,6 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
                           </p>
                         )}
                       </div>
-                      <p className={`mono ${styles.meta}`}>
-                        <span>{copy.period}</span>
-                        {copy.mode && <span>{copy.mode}</span>}
-                      </p>
                     </li>
                   );
                 })}

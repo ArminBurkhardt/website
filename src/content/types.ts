@@ -69,7 +69,15 @@ export type Dict = {
     latticeAlt: string;
   };
   notFound: { metaTitle: string; heading: string; body: string; home: string };
-  hero: { kicker: string; name: string; positioning: string; scroll: string };
+  hero: {
+    kicker: string;
+    name: string;
+    positioning: string;
+    scroll: string;
+    /** Caption for the background diagram, e.g. `Fig. 1` plus one sentence. */
+    figureLabel: string;
+    figure: string;
+  };
   intro: { index: string; label: string; body: string; facts: Fact[] };
   cv: {
     index: string;

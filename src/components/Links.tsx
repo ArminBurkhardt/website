@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, PointerEvent } from 'react';
+import type { CSSProperties } from 'react';
 import { LINKS } from '@/config/site';
 import type { Dict } from '@/content/types';
 import { useReveal } from '@/hooks/useReveal';
@@ -12,15 +12,14 @@ const items = [
   { key: 'github', href: LINKS.github },
 ] as const;
 
+/** `https://github.com/ArminBurkhardt/` -> `github.com/ArminBurkhardt`, shown beside the link. */
+function address(href: string) {
+  const url = new URL(href);
+  return `${url.hostname.replace(/^www\./, '')}${url.pathname.replace(/\/$/, '')}`;
+}
+
 export function Links({ dict }: { dict: Dict }) {
   const { ref, revealed } = useReveal<HTMLElement>();
-
-  function track(event: PointerEvent<HTMLAnchorElement>) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const offset = Math.max(-6, Math.min(6, (event.clientX - rect.right + 40) / 6));
-    event.currentTarget.style.setProperty('--arrow-x', `${offset}px`);
-  }
 
   return (
     <section
@@ -34,15 +33,11 @@ export function Links({ dict }: { dict: Dict }) {
       <ul className={styles.list}>
         {items.map((item, index) => (
           <li key={item.key} className={styles.item} style={{ '--i': index } as CSSProperties}>
-            <a
-              className={styles.link}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onPointerMove={track}
-              onPointerLeave={(event) => event.currentTarget.style.removeProperty('--arrow-x')}
-            >
-              <span>{dict.links[item.key]}</span>
+            <a className={styles.link} href={item.href} target="_blank" rel="noopener noreferrer">
+              <span className={styles.name}>{dict.links[item.key]}</span>
+              <span aria-hidden="true" className={`mono ${styles.address}`}>
+                {address(item.href)}
+              </span>
               <span aria-hidden="true" className={styles.arrow}>
                 ↗
               </span>

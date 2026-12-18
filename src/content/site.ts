@@ -26,6 +26,8 @@ const de: Dict = {
     positioning:
       'Ich baue ML- und LLM-Systeme und interessiere mich dafür, sie dort einzusetzen, wo Fehler teuer sind: in Medizin, Recht und Finanzen.',
     scroll: 'Scrollen',
+    figureLabel: 'Abb. 1',
+    figure: 'Sparse Routing: Ein Gate leitet jedes Signal nur über wenige Pfade weiter.',
   },
   intro: {
     index: '01',
@@ -133,6 +135,8 @@ const en: Dict = {
     positioning:
       'I build ML and LLM systems, and I care most about putting them to work where mistakes are expensive: medicine, law and finance.',
     scroll: 'Scroll',
+    figureLabel: 'Fig. 1',
+    figure: 'Sparse routing: a gate sends each signal down only a few paths.',
   },
   intro: {
     index: '01',

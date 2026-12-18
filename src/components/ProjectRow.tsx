@@ -45,13 +45,14 @@ export function ProjectRow({
         onBlur={() => setDomain(null)}
       >
         <span className={`mono ${styles.index}`} aria-hidden="true">
-          · {String(index + 1).padStart(2, '0')}
+          {String(index + 1).padStart(2, '0')}
         </span>
         <span className={styles.headline}>
           <span className={styles.title}>{copy.title}</span>
           <span className={styles.tagline}>{copy.tagline}</span>
         </span>
         <span className={`mono ${styles.meta}`}>
+          <span className={styles.domain}>{dict.domains[project.domain]}</span>
           <span>{project.year}</span>
           <span data-status={project.status} className={styles.status}>
             {project.status === 'wip' ? dict.projects.statusWip : dict.projects.statusLive}
