@@ -20,7 +20,7 @@
 .row::before {
   content: '';
   position: absolute;
-  inset: -1px auto -1px 0;
+  inset: -1px auto -1px calc(var(--col-gap) / -2);
   width: 2px;
   background: var(--signal);
   transform: scaleY(0);
@@ -50,7 +50,6 @@
 }
 
 .index {
-  padding-left: 1rem;
   transition: color var(--dur-fast) ease-out;
 }
 
@@ -264,10 +263,6 @@
 @media (max-width: 720px) {
   .trigger {
     grid-template-columns: 2.25rem minmax(0, 1fr) 14px;
-  }
-
-  .index {
-    padding-left: 0.6rem;
   }
 
   .panelInner {

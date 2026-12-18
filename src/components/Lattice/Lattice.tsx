@@ -11,14 +11,19 @@ import styles from './Lattice.module.css';
 
 // The waves are a pixel and a quarter wide and move slowly; at 30fps they visibly step,
 // so the loop runs at display rate.
-const FRAME_BUDGET = 1000 / 60;
+// Two milliseconds of slack, or a 60Hz frame that arrives a hair early is skipped and the
+// loop drops to 30fps.
+const FRAME_BUDGET = 1000 / 60 - 2;
 
 /** Milliseconds between signals: long enough that two or three are in flight at most. */
 const SPAWN_MIN = 3200;
 const SPAWN_SPREAD = 2400;
 
+/** At or below this width the hovered route is not drawn - matches the phone breakpoint. */
+const NARROW = 720;
+
 /** Where the single frozen signal sits in the static frame shown under reduced motion. */
-const STILL_POSITION = 3.78;
+const STILL_POSITION = 2.5;
 
 export function Lattice({ dict }: { dict: Dict }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -51,6 +56,7 @@ export function Lattice({ dict }: { dict: Dict }) {
     let layout: LatticeLayout = { nodes: [], edges: [], columns: 0 };
     let pulses: Pulse[] = [];
     let dpr = 1;
+    let narrow = false;
     let frames = 0;
     let raf = 0;
     let last = 0;
@@ -75,7 +81,9 @@ export function Lattice({ dict }: { dict: Dict }) {
 
     const render = (delta: number) => {
       const hovered = domainRef.current;
-      const highlight = hovered ? pathToDomain(layout, hovered) : new Set<string>();
+      // On a phone the diagram sits right behind the text, where a lit route would cross it.
+      const highlight =
+        hovered && !narrow ? pathToDomain(layout, hovered) : new Set<string>();
       if (!reduced && delta > 0) {
         spring = stepSpring(spring, targetProgress, delta);
         elapsed += delta;
@@ -108,6 +116,7 @@ export function Lattice({ dict }: { dict: Dict }) {
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       dpr = Math.min(2, window.devicePixelRatio || 1);
+      narrow = rect.width <= NARROW;
       canvas.width = Math.floor(rect.width * dpr);
       canvas.height = Math.floor(rect.height * dpr);
       readTokens(); // the opacity token changes at the phone breakpoint

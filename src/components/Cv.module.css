@@ -34,7 +34,7 @@
 
 /* Period | rail | entry. The dates sit right-aligned against the rail, like a scale. */
 .entry {
-  --period-col: 10.5rem;
+  --period-col: 11.5rem;
   display: grid;
   grid-template-columns: var(--period-col) 13px minmax(0, 1fr);
   column-gap: 1.25rem;
@@ -48,6 +48,8 @@
 }
 
 .meta {
+  grid-column: 1;
+  grid-row: 1;
   margin: 0;
   padding-top: 0.5rem;
   display: flex;
@@ -58,6 +60,7 @@
 }
 
 .period {
+  white-space: nowrap;
   color: var(--fg);
 }
 
@@ -67,6 +70,8 @@
  * locale, so entries are spaced by their content rather than by elapsed time.
  */
 .rail {
+  grid-column: 2;
+  grid-row: 1;
   position: relative;
   background:
     linear-gradient(var(--rule-strong), var(--rule-strong)) 6px 0 / 1px 100% no-repeat,
@@ -85,6 +90,8 @@
 }
 
 .main {
+  grid-column: 3;
+  grid-row: 1;
   display: grid;
   gap: 0.3rem;
   min-width: 0;
@@ -190,7 +197,7 @@
   }
 
   .entry {
-    --period-col: 8.5rem;
+    --period-col: 11rem;
   }
 }
 

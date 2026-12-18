@@ -41,8 +41,10 @@ export function buildLattice(width: number, height: number, seed = DEFAULT_SEED)
     const count = COLUMN_SIZES[column] ?? 4;
     const x = marginX + (usableWidth * column) / Math.max(1, LATTICE_COLUMNS - 1);
     for (let row = 0; row < count; row += 1) {
-      const spread = height * 0.72;
-      const top = (height - spread) / 2;
+      // The band sits high: it clears the name in the hero and ends above the foot of the
+      // viewport, where the hero caption and the section marker live.
+      const spread = height * 0.64;
+      const top = height * 0.12;
       const step = spread / Math.max(1, count - 1);
       const jitterY = (random() - 0.5) * step * 0.35;
       const jitterX = (random() - 0.5) * usableWidth * 0.02;

@@ -30,7 +30,7 @@
 .item::before {
   content: '';
   position: absolute;
-  inset: -1px auto -1px 0;
+  inset: -1px auto -1px calc(var(--col-gap) / -2);
   width: 2px;
   background: var(--signal);
   transform: scaleY(0);
@@ -104,7 +104,6 @@
 @media (max-width: 720px) {
   .link {
     grid-template-columns: minmax(0, 1fr) auto;
-    padding-left: 1rem;
   }
 
   .name,

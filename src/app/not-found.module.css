@@ -34,7 +34,17 @@
 
 .link {
   margin-top: 1.25rem;
+  display: inline-flex;
+  gap: 0.5rem;
   color: var(--signal);
+  text-decoration: none;
+}
+
+.link > span:first-child {
+  transition: transform var(--dur-fast) ease-out;
+}
+
+.linkText {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -44,18 +54,13 @@
     text-decoration-color var(--dur-fast) ease-out;
 }
 
-.link > span {
-  display: inline-block;
-  transition: transform var(--dur-fast) ease-out;
-}
-
-.link:hover,
-.link:focus-visible {
+.link:hover .linkText,
+.link:focus-visible .linkText {
   text-underline-offset: 0.34em;
   text-decoration-color: currentColor;
 }
 
-.link:hover > span,
-.link:focus-visible > span {
-  transform: translate(2px, -2px);
+.link:hover > span:first-child,
+.link:focus-visible > span:first-child {
+  transform: translateX(-2px);
 }

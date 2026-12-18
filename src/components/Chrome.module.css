@@ -19,7 +19,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem var(--gutter);
+  /* Lines the wordmark and controls up with the content column on wide screens. */
+  padding: 0.85rem max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--rule);
@@ -115,6 +116,8 @@
   gap: 0.85rem;
   padding: 0.35rem 0 0.35rem 0.6rem;
   background: color-mix(in srgb, var(--bg) 85%, transparent);
+  /* It floats over rows as they scroll past and must not swallow their clicks. */
+  pointer-events: none;
 }
 
 .ticks {

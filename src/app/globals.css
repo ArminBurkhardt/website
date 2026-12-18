@@ -61,7 +61,7 @@
 @media (max-width: 720px) {
   :root,
   :root[data-theme='light'] {
-    --lattice-opacity: 0.12;
+    --lattice-opacity: 0.08;
   }
 }
 
