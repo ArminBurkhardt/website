@@ -3,8 +3,8 @@ export const DEFAULT_LOCALE = 'de' as const;
 /** Single source of truth for the theme the site loads with. Flip to 'light' to change it. */
 export const DEFAULT_THEME: 'dark' | 'light' = 'light';
 
-/** Lines from the lattice to the mouse cursor. Flip to false to turn the effect off. */
-export const CURSOR_LINES_ENABLED = false;
+/** Browser chrome colour per theme - keep in step with --bg in src/app/globals.css. */
+export const THEME_COLOR = { light: '#f5f2ec', dark: '#121019' } as const;
 
 export const SITE_URL = 'https://arminburkhardt.com';
 

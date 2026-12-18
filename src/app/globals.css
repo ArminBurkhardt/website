@@ -1,35 +1,68 @@
+/*
+ * Tokens. The palette follows the logic of an H&E-stained slide on journal paper:
+ * eosin (rose) is the scarce accent, hematoxylin (indigo) is the signal colour for data,
+ * links and the routing pulses. To try another signal - the verdigris alternative is
+ * #1b5e63 on paper and #56a3a6 in the darkroom - change --signal in the two blocks below
+ * and nothing else. Every text colour here clears WCAG AA (4.5:1) against --bg and --surface.
+ */
 :root {
-  --bg: #0a0a0a;
-  --fg: #fafaf9;
-  --fg-muted: #a1a1aa;
-  /* Meets WCAG AA (4.5:1) against --bg - the mono labels sit well under the
-     large-text exemption, so they need the full ratio. */
-  --fg-faint: #8b8b93;
-  --rule: rgba(250, 250, 249, 0.1);
-  --accent: #fb4a6b;
-  /* Decorative canvas stroke - tuned per theme so the lattice never competes with text. */
-  --lattice: #8b8b93;
-  --lattice-opacity: 0.22;
+  /* Darkroom */
+  --bg: #121019;
+  --surface: #1a1722;
+  --fg: #ece7ef;
+  --fg-muted: #aba5b6;
+  /* The mono labels sit well under the large-text exemption, so they need the full ratio. */
+  --fg-faint: #958fa2;
+  --rule: rgba(236, 231, 239, 0.13);
+  --rule-strong: rgba(236, 231, 239, 0.3);
+  --eosin: #e77a99;
+  --hematoxylin: #a3a1ec;
+  /* Decorative canvas stroke - tuned per theme so the diagram never competes with text. */
+  --lattice: #958fa2;
+  --lattice-opacity: 0.2;
 
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur: 560ms;
+  /* Roles. Components only ever read these two, never the stain names. */
+  --accent: var(--eosin);
+  --signal: var(--hematoxylin);
+
+  /* Type roles. The families come from next/font in src/app/shell.tsx. */
+  --display: var(--font-display), 'Iowan Old Style', Georgia, serif;
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, monospace;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 420ms;
+  --dur-fast: 140ms;
   --gutter: clamp(1.25rem, 5vw, 4rem);
-  --measure: 62ch;
-  --section-gap: clamp(6rem, 14vh, 10rem);
+  --measure: 64ch;
+  --section-gap: clamp(5rem, 12vh, 8.5rem);
   --max: 1240px;
+  /* The margin column: section marks, group labels and row indices all hang in it. */
+  --margin-col: clamp(7rem, 13vw, 11rem);
+  --col-gap: clamp(1rem, 2.5vw, 2rem);
 }
 
 :root[data-theme='light'] {
-  --bg: #fafaf9;
-  --fg: #0a0a0a;
-  --fg-muted: #52525b;
-  --fg-faint: #65656d;
-  --rule: rgba(10, 10, 10, 0.1);
-  /* Darkened a touch from the brand e11d48 - that hex clears only 4.49:1 against
-     --bg, just under WCAG AA's 4.5:1 for the wip status label. */
-  --accent: #d61c44;
-  --lattice: #71717a;
-  --lattice-opacity: 0.16;
+  /* Paper */
+  --bg: #f5f2ec;
+  --surface: #fbf9f5;
+  --fg: #1c1a24;
+  --fg-muted: #55505c;
+  --fg-faint: #69636f;
+  --rule: rgba(28, 26, 36, 0.14);
+  --rule-strong: rgba(28, 26, 36, 0.34);
+  --eosin: #ad2f57;
+  --hematoxylin: #3a3888;
+  --lattice: #69636f;
+  --lattice-opacity: 0.2;
+}
+
+/* On a phone the diagram is squeezed into a narrow column right behind the text. */
+@media (max-width: 720px) {
+  :root,
+  :root[data-theme='light'] {
+    --lattice-opacity: 0.12;
+  }
 }
 
 *,
@@ -40,16 +73,19 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
 }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 1.0625rem;
+  font-family: var(--sans);
+  font-size: 1rem;
   line-height: 1.65;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   transition:
     background-color var(--dur) var(--ease),
     color var(--dur) var(--ease);
@@ -59,20 +95,26 @@ a {
   color: inherit;
 }
 
+::selection {
+  background: color-mix(in srgb, var(--signal) 24%, transparent);
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 1px;
 }
 
 /* Azeret Mono runs wide with a tall x-height, so it reads a size larger than it
    is set - hence 10.4px and less tracking than a narrower mono would need. */
 .mono {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: 0.65rem;
   font-weight: 500;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: var(--fg-faint);
 }
 
