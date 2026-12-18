@@ -159,7 +159,8 @@ mixture-of-experts model. The signal is drawn as a short wave shaped like an act
 briefly as the wave arrives. At most three signals are in flight.
 
 Hovering or focusing a project row draws the path to that project's domain in the accent, and new
-signals take that path while the hover lasts. The layout is generated from a fixed seed, so it
+signals take that path while the hover lasts. At 720px and below the path is not drawn, as the
+diagram sits right behind the text there. The layout is generated from a fixed seed, so it
 renders identically on every load. Scrolling tilts the outer columns slightly; nothing else
 moves. The loop pauses on hidden tabs, and `prefers-reduced-motion` reduces it to a static frame
 with one frozen signal. Stroke colours and opacity come from `--lattice`, `--lattice-opacity`,
