@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('all four projects are listed with taglines visible while collapsed', async ({ page }) => {
   await page.goto('/');
   const rows = page.getByTestId('project-row');
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(5);
   await expect(
     page.getByText('Studentische Initiative für Quantitative Finance und algorithmischen Handel.'),
   ).toBeVisible();

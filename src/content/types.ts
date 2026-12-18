@@ -33,8 +33,10 @@ export type Project = {
 
 export type Fact = { label: string; value: string };
 
-export type CvGroup = 'education' | 'experience' | 'engagement' | 'awards';
-export const CV_GROUPS: readonly CvGroup[] = ['education', 'experience', 'engagement', 'awards'];
+export type SkillGroup = { label: string; items: string[] };
+
+export type CvGroup = 'education' | 'awards' | 'experience' | 'engagement';
+export const CV_GROUPS: readonly CvGroup[] = ['education', 'awards', 'experience', 'engagement'];
 
 export type CvCopy = {
   title: string;
@@ -44,6 +46,8 @@ export type CvCopy = {
   /** Work mode such as `Hybrid` or `Vor Ort`. */
   mode?: string;
   detail?: string;
+  /** Bullet points under the entry, same count in both locales. */
+  points?: string[];
 };
 
 export type CvEntry = {
@@ -83,8 +87,16 @@ export type Dict = {
     statusWip: string;
     defaultPendingNote: string;
   };
+  skills: { index: string; label: string; groups: SkillGroup[] };
   links: { index: string; label: string; linkedin: string; github: string };
   footer: { copyright: string; place: string };
-  sections: { start: string; intro: string; cv: string; projects: string; links: string };
+  sections: {
+    start: string;
+    intro: string;
+    cv: string;
+    projects: string;
+    skills: string;
+    links: string;
+  };
   domains: Record<Domain, string>;
 };

@@ -48,6 +48,13 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
                         <h4 className={styles.title}>{copy.title}</h4>
                         <p className={styles.org}>{copy.org}</p>
                         {copy.detail && <p className={styles.detail}>{copy.detail}</p>}
+                        {copy.points && (
+                          <ul className={styles.points}>
+                            {copy.points.map((point) => (
+                              <li key={point}>{point}</li>
+                            ))}
+                          </ul>
+                        )}
                         {entry.grade !== undefined && (
                           <p className={styles.grade} data-testid="grade">
                             <data value={entry.grade.toFixed(2)} className={styles.gradeValue}>

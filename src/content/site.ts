@@ -4,7 +4,7 @@ const de: Dict = {
   meta: {
     title: 'Armin Burkhardt',
     description:
-      'Informatikstudent in Tübingen. Projekte an der Schnittstelle von Quantitative Finance, maschinellem Lernen und branchenübergreifenden Anwendungen.',
+      'Informatikstudent und Machine Learning Engineer in Tübingen. ML- und LLM-Systeme sowie ihr Einsatz in Medizin, Recht und Finanzen.',
   },
   a11y: {
     skipToContent: 'Zum Inhalt springen',
@@ -24,7 +24,7 @@ const de: Dict = {
     kicker: 'Informatikstudent · Tübingen',
     name: 'Armin Burkhardt',
     positioning:
-      'Ich arbeite an Quantitative Finance, maschinellem Lernen und branchenübergreifenden ML Anwendungen.',
+      'Ich baue ML- und LLM-Systeme und interessiere mich dafür, sie dort einzusetzen, wo Fehler teuer sind: in Medizin, Recht und Finanzen.',
     scroll: 'Scrollen',
   },
   intro: {
@@ -34,8 +34,9 @@ const de: Dict = {
     facts: [
       { label: 'Studium', value: 'B.Sc. Informatik, Universität Tübingen, 2024 - 2027' },
       { label: 'Rolle', value: 'Machine Learning Engineer, DenkBox GmbH' },
-      { label: 'Fokus', value: 'Quant Finance · Machine Learning · Interdisziplinäres ML' },
-      { label: 'Initiative', value: 'Tübingen Quant Society, Vereinsvorstand' },
+      { label: 'Fokus', value: 'ML- und LLM-Systeme · ML in Medizin und Recht · Quant Finance' },
+      { label: 'Stipendium', value: 'Studienstiftung des deutschen Volkes' },
+      { label: 'Initiative', value: 'Tübingen Quant Society, Mitgründer' },
     ],
   },
   cv: {
@@ -43,9 +44,9 @@ const de: Dict = {
     label: 'Lebenslauf',
     groups: {
       education: 'Ausbildung',
-      experience: 'Erfahrung',
+      awards: 'Stipendien & Auszeichnungen',
+      experience: 'Lehre & Berufserfahrung',
       engagement: 'Engagement',
-      awards: 'Auszeichnungen',
     },
     gradeLabel: 'Notenschnitt, aktuell',
     gradeScale: 'Deutsche Notenskala, 1,0 ist die Bestnote',
@@ -59,8 +60,37 @@ const de: Dict = {
     statusWip: 'In Arbeit',
     defaultPendingNote: 'Das Repository wird bald veröffentlicht.',
   },
-  links: {
+  skills: {
     index: '04',
+    label: 'Kenntnisse',
+    groups: [
+      {
+        label: 'Programmierung',
+        items: ['Python', 'C++', 'Kotlin', 'Java', 'Scala', 'R', 'Scheme', 'JavaScript/TypeScript'],
+      },
+      {
+        label: 'Technologien',
+        items: [
+          'PyTorch',
+          'CUDA-Inferenz & Quantisierung',
+          'Retrieval-Augmented Generation',
+          'SQLite',
+          'Neo4j',
+          'Next.js',
+          'Android/Jetpack Compose',
+          'git',
+          'Docker',
+        ],
+      },
+      { label: 'Sprachen', items: ['Deutsch (Muttersprache)', 'Englisch (fließend, verhandlungssicher)', 'Latein'] },
+      {
+        label: 'Interessen',
+        items: ['ML- und LLM-Systeme', 'Quant Finance', 'ML in Medizin und Recht', 'Reisen und Kulinarik'],
+      },
+    ],
+  },
+  links: {
+    index: '05',
     label: 'Kontakt',
     linkedin: 'LinkedIn',
     github: 'GitHub',
@@ -71,6 +101,7 @@ const de: Dict = {
     intro: 'Über mich',
     cv: 'Lebenslauf',
     projects: 'Projekte',
+    skills: 'Kenntnisse',
     links: 'Kontakt',
   },
   domains: { quant: 'Quant', ml: 'ML', law: 'Recht', access: 'Access' },
@@ -80,7 +111,7 @@ const en: Dict = {
   meta: {
     title: 'Armin Burkhardt',
     description:
-      'Computer science student in Tübingen. Projects at the intersection of quantitative finance, machine learning and interdisciplinary applications.',
+      'Computer science student and machine learning engineer in Tübingen. ML and LLM systems, and putting them to work in medicine, law and finance.',
   },
   a11y: {
     skipToContent: 'Skip to content',
@@ -100,7 +131,7 @@ const en: Dict = {
     kicker: 'Computer Science Student · Tübingen',
     name: 'Armin Burkhardt',
     positioning:
-      'I work on quantitative finance, machine learning and interdisciplinary ML applications.',
+      'I build ML and LLM systems, and I care most about putting them to work where mistakes are expensive: medicine, law and finance.',
     scroll: 'Scroll',
   },
   intro: {
@@ -110,8 +141,9 @@ const en: Dict = {
     facts: [
       { label: 'Studies', value: 'B.Sc. Computer Science, University of Tübingen, 2024 - 2027' },
       { label: 'Role', value: 'Machine Learning Engineer, DenkBox GmbH' },
-      { label: 'Focus', value: 'Quant Finance · Machine Learning · Interdisciplinary ML' },
-      { label: 'Initiative', value: 'Tübingen Quant Society, Executive Board' },
+      { label: 'Focus', value: 'ML & LLM systems · ML in medicine and law · Quant finance' },
+      { label: 'Scholarship', value: 'German Academic Scholarship Foundation' },
+      { label: 'Initiative', value: 'Tübingen Quant Society, Founding Partner' },
     ],
   },
   cv: {
@@ -119,9 +151,9 @@ const en: Dict = {
     label: 'CV',
     groups: {
       education: 'Education',
-      experience: 'Experience',
+      awards: 'Scholarships & Awards',
+      experience: 'Teaching & Experience',
       engagement: 'Engagement',
-      awards: 'Awards',
     },
     gradeLabel: 'Current grade average',
     gradeScale: 'German grading scale, where 1.0 is the top grade',
@@ -135,9 +167,45 @@ const en: Dict = {
     statusWip: 'In progress',
     defaultPendingNote: 'The repository is releasing soon.',
   },
-  links: { index: '04', label: 'Contact', linkedin: 'LinkedIn', github: 'GitHub' },
+  skills: {
+    index: '04',
+    label: 'Skills',
+    groups: [
+      {
+        label: 'Programming',
+        items: ['Python', 'C++', 'Kotlin', 'Java', 'Scala', 'R', 'Scheme', 'JavaScript/TypeScript'],
+      },
+      {
+        label: 'Technologies',
+        items: [
+          'PyTorch',
+          'CUDA inference & quantization',
+          'Retrieval-Augmented Generation',
+          'SQLite',
+          'Neo4j',
+          'Next.js',
+          'Android/Jetpack Compose',
+          'git',
+          'Docker',
+        ],
+      },
+      { label: 'Languages', items: ['German (native)', 'English (fluent, business proficient)', 'Latin'] },
+      {
+        label: 'Interests',
+        items: ['ML and LLM systems', 'Quant finance', 'ML in medicine and law', 'Travel and cuisine'],
+      },
+    ],
+  },
+  links: { index: '05', label: 'Contact', linkedin: 'LinkedIn', github: 'GitHub' },
   footer: { copyright: '© 2026 Armin Burkhardt', place: 'Tübingen' },
-  sections: { start: 'Start', intro: 'About', cv: 'CV', projects: 'Projects', links: 'Contact' },
+  sections: {
+    start: 'Start',
+    intro: 'About',
+    cv: 'CV',
+    projects: 'Projects',
+    skills: 'Skills',
+    links: 'Contact',
+  },
   domains: { quant: 'Quant', ml: 'ML', law: 'Law', access: 'Access' },
 };
 

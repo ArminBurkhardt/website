@@ -23,7 +23,7 @@ test('intro renders the label and all four facts', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Über mich' })).toBeVisible();
   const facts = page.getByTestId('fact');
-  await expect(facts).toHaveCount(4);
+  await expect(facts).toHaveCount(5);
   await expect(page.getByText('B.Sc. Informatik, Universität Tübingen, 2024 - 2027')).toBeVisible();
 });
 
@@ -37,7 +37,7 @@ test('english intro uses translated fact labels', async ({ page }) => {
 test('cv lists every entry and shows the grade in the locale format', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Lebenslauf' })).toBeVisible();
-  await expect(page.getByTestId('cv-entry')).toHaveCount(9);
+  await expect(page.getByTestId('cv-entry')).toHaveCount(12);
   await expect(page.getByTestId('grade')).toContainText('1,08');
 
   await page.goto('/en');

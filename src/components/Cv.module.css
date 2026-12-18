@@ -81,6 +81,15 @@
   line-height: 1.6;
 }
 
+.points {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  max-width: var(--measure);
+  color: var(--fg-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
 .grade {
   margin: 1.25rem 0 0;
   display: flex;
