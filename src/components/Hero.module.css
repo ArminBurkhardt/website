@@ -1,5 +1,15 @@
+/* The section is full bleed for the colour field; the text keeps the page column. */
 .hero {
+  position: relative;
+  isolation: isolate;
   min-height: 100svh;
+  display: flex;
+}
+
+.inner {
+  position: relative;
+  flex: 1;
+  width: 100%;
   max-width: var(--max);
   margin-inline: auto;
   padding-inline: var(--gutter);

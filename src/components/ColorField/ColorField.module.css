@@ -1,0 +1,173 @@
+/*
+ * An out-of-focus colour field behind the hero. Each form is a soft radial gradient, so
+ * nothing is blurred at runtime, and only its transform is animated. The forms stain the
+ * paper (multiply) and glow in the darkroom (screen); the mask keeps the left edge, where
+ * the small labels sit, on plain ground, holds the field back under the header and lets it
+ * run out into the page below.
+ */
+.field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.forms {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: var(--bg);
+  opacity: var(--stain-strength);
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 74%, transparent 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.4) 30%, #000 62%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0.5) 3.5rem, #000 10rem);
+  mask-composite: intersect;
+  transition: background-color var(--dur) var(--ease);
+}
+
+.form {
+  position: absolute;
+  left: calc(var(--x) - var(--w) / 2);
+  top: calc(var(--y) - var(--h) / 2);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  /* A gaussian-like falloff: a plain two-stop gradient shows its edge. */
+  background: radial-gradient(
+    closest-side,
+    var(--c) 0%,
+    color-mix(in srgb, var(--c) 93%, transparent) 15%,
+    color-mix(in srgb, var(--c) 75%, transparent) 30%,
+    color-mix(in srgb, var(--c) 52%, transparent) 45%,
+    color-mix(in srgb, var(--c) 30%, transparent) 60%,
+    color-mix(in srgb, var(--c) 13%, transparent) 75%,
+    color-mix(in srgb, var(--c) 4%, transparent) 88%,
+    transparent 100%
+  );
+  mix-blend-mode: var(--stain-blend);
+  will-change: transform;
+  animation: var(--drift) var(--period) ease-in-out infinite alternate;
+}
+
+/* The centres sit at or beyond the edges, so what shows is a field and not a set of discs. */
+.eosin {
+  --c: var(--stain-eosin);
+  --drift: drift-a;
+  --period: 46s;
+  --w: 92vmax;
+  --h: 68vmax;
+  --x: 76%;
+  --y: 4%;
+}
+
+.violet {
+  --c: var(--stain-violet);
+  --drift: drift-b;
+  --period: 58s;
+  --w: 70vmax;
+  --h: 84vmax;
+  --x: 104%;
+  --y: 52%;
+}
+
+.rose {
+  --c: var(--stain-rose);
+  --drift: drift-c;
+  --period: 64s;
+  --w: 84vmax;
+  --h: 58vmax;
+  --x: 56%;
+  --y: 58%;
+}
+
+.indigo {
+  --c: var(--stain-indigo);
+  --drift: drift-a;
+  --period: 52s;
+  animation-direction: alternate-reverse;
+  --w: 42vmax;
+  --h: 46vmax;
+  --x: 98%;
+  --y: 6%;
+}
+
+.blush {
+  --c: var(--stain-eosin);
+  --drift: drift-b;
+  --period: 70s;
+  animation-direction: alternate-reverse;
+  --w: 50vmax;
+  --h: 40vmax;
+  --x: 84%;
+  --y: 88%;
+}
+
+@keyframes drift-a {
+  from {
+    transform: translate3d(-3%, -2%, 0) rotate(-8deg) scale(1);
+  }
+  to {
+    transform: translate3d(5%, 6%, 0) rotate(10deg) scale(1.08);
+  }
+}
+
+@keyframes drift-b {
+  from {
+    transform: translate3d(4%, -5%, 0) rotate(12deg) scale(1.06);
+  }
+  to {
+    transform: translate3d(-6%, 4%, 0) rotate(-6deg) scale(0.96);
+  }
+}
+
+@keyframes drift-c {
+  from {
+    transform: translate3d(-5%, 3%, 0) rotate(4deg) scale(0.97);
+  }
+  to {
+    transform: translate3d(6%, -4%, 0) rotate(-10deg) scale(1.07);
+  }
+}
+
+/*
+ * Fine grain in the text ink. It dithers the wide gradients, which would band at 8 bits,
+ * and gives the stain a tooth. The noise is the mask; the colour follows the theme.
+ */
+.grain {
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  opacity: var(--stain-grain);
+  mask-image:
+    linear-gradient(to bottom, #000 80%, transparent 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-composite: intersect;
+}
+
+.field[data-state='paused'] .form {
+  animation-play-state: paused;
+}
+
+/* On a phone the text runs the full width, so the field keeps to the top and the right. */
+@media (max-width: 720px) {
+  .forms {
+    mask-image:
+      linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 22%,
+        rgba(0, 0, 0, 0.1) 37%,
+        rgba(0, 0, 0, 0.08) 70%,
+        transparent 100%
+      ),
+      linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, #000 70%),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0.5) 3.5rem, #000 7rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form {
+    animation: none;
+  }
+}

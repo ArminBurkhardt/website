@@ -18,6 +18,15 @@
   --eosin: #e77a99;
   --hematoxylin: #a3a1ec;
 
+  /* The hero colour field: glows in the darkroom, stains on paper. */
+  --stain-eosin: #a93a64;
+  --stain-rose: #5e2a55;
+  --stain-violet: #4b46b4;
+  --stain-indigo: #37329a;
+  --stain-blend: screen;
+  --stain-strength: 0.62;
+  --stain-grain: 0.04;
+
   /* Roles. Components only ever read these two, never the stain names. */
   --accent: var(--eosin);
   --signal: var(--hematoxylin);
@@ -50,6 +59,13 @@
   --rule-strong: rgba(28, 26, 36, 0.34);
   --eosin: #ad2f57;
   --hematoxylin: #3a3888;
+  --stain-eosin: #eb9db6;
+  --stain-rose: #f4cdd6;
+  --stain-violet: #a9a6e4;
+  --stain-indigo: #8480d2;
+  --stain-blend: multiply;
+  --stain-strength: 0.85;
+  --stain-grain: 0.04;
 }
 
 *,

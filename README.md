@@ -26,7 +26,7 @@ npm run e2e
 ```
 
 The e2e suite covers both locales, both themes, the project accordion, the skills section, the
-fact grid at four viewport widths, metadata routes, and an axe accessibility
+fact grid at four viewport widths, the hero field, metadata routes, and an axe accessibility
 audit.
 
 ## Editing content
@@ -147,6 +147,25 @@ open graph image is the exception; it reads static woff files from `@fontsource`
   and not a time scale, as the periods are free text per locale.
 - **Hover**: a 2px signal hairline on the left of a row, underlines that move down slightly and
   arrows that move 2px. Nothing bounces or glows.
+
+### Hero field
+
+Behind the hero lies an out-of-focus colour field (`src/components/ColorField/`): five large
+forms in eosin, rose and hematoxylin violet. It is CSS only. Each form is a radial gradient
+with a gaussian-like falloff, so nothing is blurred at runtime, and only its `transform` is
+animated. The forms follow the theme through the `--stain-*` tokens in `globals.css`: they
+multiply onto the paper and screen onto the darkroom ground.
+
+A mask keeps the field off the left edge, where the mono labels sit, holds it back under the
+header and lets it run out into the page before the hero ends. On a phone, where the text runs
+the full width, the colour stays above the text. A fine grain in the text ink dithers the
+gradients, which would band otherwise. axe cannot judge text over gradients, so
+`e2e/field.spec.ts` measures the contrast of the hero text against the rendered field in both
+themes.
+
+The forms drift on cycles of 46 to 70 seconds. Nothing is linked to scrolling. The drift pauses
+while the hero is off screen or the tab is hidden (`data-state` on the field says which), and
+under `prefers-reduced-motion` the field is still.
 
 ## Deployment
 
