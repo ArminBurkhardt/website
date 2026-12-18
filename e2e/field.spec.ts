@@ -35,7 +35,10 @@ test('the field stops drifting off-screen and on a hidden tab', async ({ page })
   await expect(form(page)).toHaveCSS('animation-play-state', 'running');
 
   await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    Object.defineProperty(document, 'hidden', {
+      value: true,
+      configurable: true,
+    });
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(form(page)).toHaveCSS('animation-play-state', 'paused');
@@ -49,7 +52,7 @@ test('reduced motion shows the field at rest', async ({ page }) => {
 });
 
 /**
- * axe reports text over gradients as unknown, so the contrast of the hero text is measured
+ * axe reports text over gradients as unknown, so the contrast of the hero and header text is measured
  * here. The text is hidden, the hero is photographed, and each line of text is compared
  * with the ground behind it, averaged over 8px blocks so single grains do not count.
  */
@@ -67,7 +70,11 @@ for (const theme of ['light', 'dark'] as const) {
       // Let the entrance and the theme transition finish.
       await page.waitForTimeout(1200);
       const lines = await page.evaluate(() =>
-        Array.from(document.querySelectorAll<HTMLElement>('#start p, #start h1')).flatMap((el) => {
+        Array.from(
+          document.querySelectorAll<HTMLElement>(
+            '#start p, #start h1, header a, header [data-testid], [data-testid="section-marker"]',
+          ),
+        ).flatMap((el) => {
           const range = document.createRange();
           range.selectNodeContents(el);
           const color = getComputedStyle(el).color;
@@ -77,59 +84,82 @@ for (const theme of ['light', 'dark'] as const) {
             width: box.width,
             height: box.height,
             color,
-          }));
+          })).filter((box) => box.width > 0 && box.height > 0);
         }),
       );
       await page.addStyleTag({
         content:
-          '#start * { color: transparent !important; } #start p *, #start p::before { background: transparent !important; }',
+          '#start *, header *, [data-testid="section-marker"] { color: transparent !important; border-color: transparent !important; } #start p *, #start p::before { background: transparent !important; }',
       });
-      await page.waitForTimeout(300);
-      const shot = (await page.screenshot()).toString('base64');
-      const ratios = await page.evaluate(
-        async ({ shot, lines }) => {
-          const luminance = (r: number, g: number, b: number) => {
-            const linear = (v: number) =>
-              v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4;
-            return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-          };
-          const image = new Image();
-          image.src = `data:image/png;base64,${shot}`;
-          await image.decode();
-          const surface = document.createElement('canvas');
-          surface.width = image.width;
-          surface.height = image.height;
-          const context = surface.getContext('2d')!;
-          context.drawImage(image, 0, 0);
-          const block = 8;
-          return lines.map((line) => {
-            const [r = 0, g = 0, b = 0] = (line.color.match(/[\d.]+/g) ?? []).map(Number);
-            const ink = luminance(r, g, b);
-            const width = Math.max(block, Math.floor(line.width));
-            const height = Math.max(block, Math.floor(line.height));
-            const { data } = context.getImageData(line.x, line.y, width, height);
-            let worst = Infinity;
-            for (let top = 0; top + block <= height; top += block) {
-              for (let left = 0; left + block <= width; left += block) {
-                let sum = 0;
-                for (let y = top; y < top + block; y += 1) {
-                  for (let x = left; x < left + block; x += 1) {
-                    const i = (y * width + x) * 4;
-                    sum += luminance(data[i]!, data[i + 1]!, data[i + 2]!);
-                  }
-                }
-                const ground = sum / (block * block);
-                const ratio =
-                  (Math.max(ink, ground) + 0.05) / (Math.min(ink, ground) + 0.05);
-                worst = Math.min(worst, ratio);
-              }
-            }
-            return worst;
-          });
-        },
-        { shot, lines },
-      );
-      for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+
+      // The drift is slow, so hold it at both ends and the middle of every cycle.
+      for (const progress of [0, 0.5, 1]) {
+        await page.evaluate((at) => {
+          for (const animation of document.getAnimations()) {
+            const timing = animation.effect?.getComputedTiming();
+            if (timing?.iterations !== Infinity) continue;
+            animation.pause();
+            animation.currentTime = Number(timing.duration) * at;
+          }
+        }, progress);
+        await page.waitForTimeout(300);
+        const shot = (await page.screenshot()).toString('base64');
+        const ratios = await measure(page, shot, lines);
+        for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+      }
     });
   }
+}
+
+type Line = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  color: string;
+};
+
+function measure(page: Page, shot: string, lines: Line[]) {
+  return page.evaluate(
+    async ({ shot, lines }) => {
+      const luminance = (r: number, g: number, b: number) => {
+        const linear = (v: number) =>
+          v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4;
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      };
+      const image = new Image();
+      image.src = `data:image/png;base64,${shot}`;
+      await image.decode();
+      const surface = document.createElement('canvas');
+      surface.width = image.width;
+      surface.height = image.height;
+      const context = surface.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const block = 8;
+      return lines.map((line) => {
+        const [r = 0, g = 0, b = 0] = (line.color.match(/[\d.]+/g) ?? []).map(Number);
+        const ink = luminance(r, g, b);
+        const width = Math.max(block, Math.floor(line.width));
+        const height = Math.max(block, Math.floor(line.height));
+        const { data } = context.getImageData(line.x, line.y, width, height);
+        let worst = Infinity;
+        for (let top = 0; top + block <= height; top += block) {
+          for (let left = 0; left + block <= width; left += block) {
+            let sum = 0;
+            for (let y = top; y < top + block; y += 1) {
+              for (let x = left; x < left + block; x += 1) {
+                const i = (y * width + x) * 4;
+                sum += luminance(data[i]!, data[i + 1]!, data[i + 2]!);
+              }
+            }
+            const ground = sum / (block * block);
+            const ratio = (Math.max(ink, ground) + 0.05) / (Math.min(ink, ground) + 0.05);
+            worst = Math.min(worst, ratio);
+          }
+        }
+        return worst;
+      });
+    },
+    { shot, lines },
+  );
 }
