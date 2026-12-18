@@ -3,23 +3,22 @@
 import { useEffect, useRef } from 'react';
 import type { Dict } from '@/content/types';
 import { DOMAINS } from '@/content/types';
-import { buildLattice, pathToDomain, type LatticeLayout } from './layout';
-import {
-  advance,
-  drawFrame,
-  spawnParticle,
-  MAX_PARTICLES,
-  type Particle,
-  type CursorPoint,
-} from './draw';
+import { buildLattice, pathToDomain, routeToDomain, type LatticeLayout } from './layout';
+import { advancePulses, drawFrame, spawnPulse, MAX_PULSES, type Pulse } from './draw';
 import { scrollProgress, stepSpring, type Spring } from './scroll';
 import { useLatticeHover } from './LatticeContext';
-import { CURSOR_LINES_ENABLED } from '@/config/site';
 import styles from './Lattice.module.css';
 
-// The draw is a few hundred lines and dots; at 30fps the sway reads as stepping rather than
-// gliding, so the loop runs at display rate.
+// The waves are a pixel and a quarter wide and move slowly; at 30fps they visibly step,
+// so the loop runs at display rate.
 const FRAME_BUDGET = 1000 / 60;
+
+/** Milliseconds between signals: long enough that two or three are in flight at most. */
+const SPAWN_MIN = 3200;
+const SPAWN_SPREAD = 2400;
+
+/** Where the single frozen signal sits in the static frame shown under reduced motion. */
+const STILL_POSITION = 3.78;
 
 export function Lattice({ dict }: { dict: Dict }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -35,19 +34,22 @@ export function Lattice({ dict }: { dict: Dict }) {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let faint = '#8b8b93';
-    let accent = '#fb4a6b';
-    let opacity = 0.13;
+    // Fallbacks only - the real values are read from the tokens in globals.css.
+    let faint = '#69636f';
+    let accent = '#ad2f57';
+    let signal = '#3a3888';
+    let opacity = 0.2;
 
     const readTokens = () => {
       const root = getComputedStyle(document.documentElement);
       faint = root.getPropertyValue('--lattice').trim() || faint;
       accent = root.getPropertyValue('--accent').trim() || accent;
+      signal = root.getPropertyValue('--signal').trim() || signal;
       opacity = Number(root.getPropertyValue('--lattice-opacity')) || opacity;
     };
 
     let layout: LatticeLayout = { nodes: [], edges: [], columns: 0 };
-    let particles: Particle[] = [];
+    let pulses: Pulse[] = [];
     let dpr = 1;
     let frames = 0;
     let raf = 0;
@@ -61,24 +63,7 @@ export function Lattice({ dict }: { dict: Dict }) {
     let targetProgress = 0;
     let spring: Spring = { value: 0, velocity: 0 };
     let elapsed = 0;
-
-    // Spawns on a steady timer rather than a per-frame coin flip, so new dots keep appearing
-    // at a continuous trickle instead of arriving in random clumps with visible gaps between.
-    let nextSpawnAt = 0;
-
-    // The lines threading out to the cursor always track whichever points - static nodes or
-    // moving particles - sit closest to it right now; drawFrame recomputes that every frame
-    // against live positions. Only the line count re-rolls on a delay, so it does not flicker.
-    let cursor: CursorPoint | null = null;
-    let cursorLineCount = 0;
-    let nextCursorCountChange = 0;
-
-    const onPointerMove = (event: PointerEvent) => {
-      cursor = { x: event.clientX, y: event.clientY };
-    };
-    const onPointerLeave = () => {
-      cursor = null;
-    };
+    let nextSpawnAt = 700;
 
     const readScroll = () => {
       targetProgress = scrollProgress(
@@ -89,35 +74,29 @@ export function Lattice({ dict }: { dict: Dict }) {
     };
 
     const render = (delta: number) => {
-      const highlight = domainRef.current
-        ? pathToDomain(layout, domainRef.current)
-        : new Set<string>();
+      const hovered = domainRef.current;
+      const highlight = hovered ? pathToDomain(layout, hovered) : new Set<string>();
       if (!reduced && delta > 0) {
         spring = stepSpring(spring, targetProgress, delta);
         elapsed += delta;
-        particles = advance(particles, layout, delta, random);
-        while (particles.length < MAX_PARTICLES && elapsed >= nextSpawnAt) {
-          particles.push(spawnParticle(layout, random));
-          nextSpawnAt = elapsed + 90 + random() * 120;
-        }
-        if (cursor && elapsed >= nextCursorCountChange) {
-          cursorLineCount = 2 + Math.floor(random() * 3); // 2 to 4, re-rolled occasionally
-          nextCursorCountChange = elapsed + 500 + random() * 900;
+        pulses = advancePulses(pulses, delta);
+        if (pulses.length < MAX_PULSES && elapsed >= nextSpawnAt) {
+          // While a project is hovered, new signals take the route to its domain.
+          const route = hovered ? routeToDomain(layout, hovered) : undefined;
+          pulses.push(spawnPulse(layout, random, route));
+          nextSpawnAt = elapsed + SPAWN_MIN + random() * SPAWN_SPREAD;
         }
       }
-      // Reduced motion parks the field at its midpoint with the drift switched off.
-      const motion = reduced
-        ? { progress: 0.5, time: 0, drift: 0 }
-        : { progress: spring.value, time: elapsed, drift: 1 };
-      drawFrame(ctx, layout, particles, {
+      // The topology is fixed: no idle drift, only the slow scroll tilt at the rim.
+      // Reduced motion parks even that at its midpoint.
+      drawFrame(ctx, layout, pulses, {
         faint,
         accent,
+        signal,
         opacity,
         highlight,
         dpr,
-        motion,
-        cursor,
-        cursorLineCount,
+        motion: { progress: reduced ? 0.5 : spring.value, time: 0, drift: 0 },
       });
       frames += 1;
       canvas.setAttribute('data-frames', String(frames));
@@ -131,7 +110,13 @@ export function Lattice({ dict }: { dict: Dict }) {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.floor(rect.width * dpr);
       canvas.height = Math.floor(rect.height * dpr);
+      readTokens(); // the opacity token changes at the phone breakpoint
       layout = buildLattice(rect.width, rect.height);
+      // Routes name edges of the old layout only by id, and ids survive a rebuild, so
+      // signals in flight carry on. The static frame gets one signal, frozen mid-route.
+      if (reduced) {
+        pulses = [{ ...spawnPulse(layout, () => 0.5), s: STILL_POSITION }];
+      }
       readScroll(); // a resize changes the page height, so the progress denominator moves too
       render(0);
     };
@@ -183,26 +168,18 @@ export function Lattice({ dict }: { dict: Dict }) {
     resize();
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('resize', onResize, { passive: true });
-    // Reduced motion keeps the lattice still, so there is nothing for scrolling or the
-    // cursor lines to drive.
+    // Reduced motion keeps the diagram still, so there is nothing for scrolling to drive.
     if (!reduced) window.addEventListener('scroll', readScroll, { passive: true });
-    if (!reduced && CURSOR_LINES_ENABLED) {
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
-      window.addEventListener('pointerleave', onPointerLeave);
-    }
     start();
 
     return () => {
       stop();
-
       themeObserver.disconnect();
       clearTimeout(resizeTimer);
       renderRef.current = null;
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', readScroll);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerleave', onPointerLeave);
     };
   }, []);
 

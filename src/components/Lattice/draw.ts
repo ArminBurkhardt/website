@@ -1,191 +1,251 @@
 import type { LatticeLayout } from './layout';
 import { projectNode, type Motion, type Projected } from './scroll';
 
-export const MAX_PARTICLES = 20;
-export const ACCENT_SHARE = 0.125;
-const BASE_SPEED = 0.00022; // progress per millisecond
+/** Never more than this many signals in flight - the diagram stays mostly at rest. */
+export const MAX_PULSES = 3;
+/** Edges per millisecond: about two seconds to cross from one layer to the next. */
+export const PULSE_SPEED = 0.0005;
+/** Length of the travelling wave, in edges. */
+export const WAVE_LENGTH = 0.6;
+/** Peak height of the wave, in css pixels, on an edge at least FULL_HEIGHT_SPAN wide. */
+const WAVE_HEIGHT = 9;
+/** Narrower edges run steep, where a tall wave would fold over itself - it shrinks to fit. */
+const FULL_HEIGHT_SPAN = 260;
 
-export type Particle = { edgeId: string; t: number; speed: number; accent: boolean };
-export type CursorPoint = { x: number; y: number };
+/**
+ * One signal: the route the gates picked for it, and how far along that route its
+ * leading edge has travelled, counted in edges (1.5 = halfway down the second edge).
+ */
+export type Pulse = { path: string[]; s: number; speed: number };
 
 export type DrawOptions = {
   faint: string;
   accent: string;
+  signal: string;
   opacity: number;
   highlight: Set<string>;
   dpr: number;
   motion: Motion;
-  cursor?: CursorPoint | null;
-  cursorLineCount?: number;
 };
 
-export function spawnParticle(layout: LatticeLayout, random: () => number): Particle {
-  const starts = layout.edges.filter((edge) =>
-    layout.nodes.some((node) => node.id === edge.from && node.column === 0),
-  );
-  const pool = starts.length > 0 ? starts : layout.edges;
-  const edge = pool[Math.floor(random() * pool.length) % pool.length];
+/**
+ * Routes a signal through the network the way a sparse router would: at every node one
+ * outgoing edge wins, the rest stay silent. Returns a contiguous list of edge ids from the
+ * first column to a terminal.
+ */
+export function routePath(layout: LatticeLayout, random: () => number): string[] {
+  const starts = layout.nodes.filter((node) => node.column === 0);
+  const path: string[] = [];
+  let current = pick(starts, random)?.id;
+  while (current !== undefined) {
+    const from = current;
+    const edge = pick(
+      layout.edges.filter((candidate) => candidate.from === from),
+      random,
+    );
+    if (!edge) break; // a terminal has no way onward
+    path.push(edge.id);
+    current = edge.to;
+  }
+  return path;
+}
+
+/** `path` overrides the random route - used to send signals down a hovered domain's path. */
+export function spawnPulse(layout: LatticeLayout, random: () => number, path?: string[]): Pulse {
   return {
-    edgeId: edge?.id ?? '',
-    t: 0,
-    speed: BASE_SPEED * (0.6 + random() * 0.8),
-    accent: random() < ACCENT_SHARE,
+    path: path && path.length > 0 ? path : routePath(layout, random),
+    s: 0,
+    speed: PULSE_SPEED * (0.85 + random() * 0.3),
   };
 }
 
-export function advance(
-  particles: Particle[],
-  layout: LatticeLayout,
-  delta: number,
-  random: () => number,
-): Particle[] {
-  const next: Particle[] = [];
-  for (const particle of particles) {
-    const t = particle.t + particle.speed * delta;
-    if (t < 1) {
-      next.push({ ...particle, t });
-      continue;
-    }
-    const edge = layout.edges.find((candidate) => candidate.id === particle.edgeId);
-    const onward = edge ? layout.edges.filter((candidate) => candidate.from === edge.to) : [];
-    if (onward.length === 0) continue; // reached a terminal - retire it
-    const chosen = onward[Math.floor(random() * onward.length) % onward.length];
-    if (chosen) next.push({ ...particle, edgeId: chosen.id, t: t - 1 });
-  }
-  return next.slice(0, MAX_PARTICLES);
+/** A pulse is spent once its whole wave has run into the terminal. */
+export function isSpent(pulse: Pulse) {
+  return pulse.path.length === 0 || pulse.s - WAVE_LENGTH >= pulse.path.length;
 }
 
-export type CursorTarget = { x: number; y: number; depth: number };
-
-/** Points farther than this from the cursor never get a line, however few are nearby. */
-export const CURSOR_LINE_RANGE = 140;
+export function advancePulses(pulses: Pulse[], delta: number): Pulse[] {
+  return pulses
+    .map((pulse) => ({ ...pulse, s: pulse.s + pulse.speed * delta }))
+    .filter((pulse) => !isSpent(pulse))
+    .slice(0, MAX_PULSES);
+}
 
 /**
- * Of a set of candidate points within range, returns whichever sit closest to the cursor
- * right now. Called fresh every frame against live positions - including moving particles -
- * so a fast-moving cursor never drags a line to a point that has since drifted away,
- * stretching it across the field.
+ * The shape of an action potential, read from the leading edge (0) back to the tail (1):
+ * a steep depolarisation to the peak, a slower repolarisation that undershoots the
+ * baseline, then a calm recovery. Zero at both ends, so the wave joins the path cleanly.
  */
-export function nearestCursorTargets(
-  candidates: CursorTarget[],
-  cursor: CursorPoint,
-  count: number,
-): CursorTarget[] {
-  const maxDistanceSq = CURSOR_LINE_RANGE * CURSOR_LINE_RANGE;
-  const inRange = candidates.filter((point) => distanceSq(point, cursor) <= maxDistanceSq);
-  return inRange
-    .sort((a, b) => distanceSq(a, cursor) - distanceSq(b, cursor))
-    .slice(0, Math.min(count, inRange.length));
+export function actionPotential(phase: number) {
+  if (phase <= 0 || phase >= 1) return 0;
+  if (phase < RISE) return smooth(phase / RISE);
+  if (phase < FALL) return 1 - (1 + UNDERSHOOT) * smooth((phase - RISE) / (FALL - RISE));
+  return -UNDERSHOOT * (1 - smooth((phase - FALL) / (1 - FALL)));
 }
 
-function distanceSq(point: { x: number; y: number }, cursor: CursorPoint) {
-  const dx = point.x - cursor.x;
-  const dy = point.y - cursor.y;
-  return dx * dx + dy * dy;
+const RISE = 0.16;
+const FALL = 0.5;
+const UNDERSHOOT = 0.2;
+
+function smooth(t: number) {
+  return t * t * (3 - 2 * t);
+}
+
+function pick<T>(items: T[], random: () => number): T | undefined {
+  return items[Math.floor(random() * items.length) % Math.max(1, items.length)];
+}
+
+type Curve = { from: Projected; to: Projected; bend: number };
+
+/** Point and upward unit normal on an edge - a cubic that leaves and arrives horizontally. */
+function along({ from, to, bend }: Curve, t: number) {
+  const u = 1 - t;
+  const x1 = from.x + bend;
+  const x2 = to.x - bend;
+  const x = u * u * u * from.x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * to.x;
+  const y = u * u * u * from.y + 3 * u * u * t * from.y + 3 * u * t * t * to.y + t * t * t * to.y;
+  const dx = 3 * u * u * (x1 - from.x) + 6 * u * t * (x2 - x1) + 3 * t * t * (to.x - x2);
+  const dy = 6 * u * t * (to.y - from.y);
+  const length = Math.hypot(dx, dy) || 1;
+  return { x, y, nx: dy / length, ny: -dx / length };
 }
 
 export function drawFrame(
   ctx: CanvasRenderingContext2D,
   layout: LatticeLayout,
-  particles: Particle[],
+  pulses: Pulse[],
   options: DrawOptions,
 ) {
   const { width, height } = ctx.canvas;
   ctx.clearRect(0, 0, width, height);
   ctx.save();
   ctx.scale(options.dpr, options.dpr);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
 
   // Project once per frame, in css pixels - the space the layout was built in. Every later
-  // pass reads these positions, so edges and particles cannot drift out of step with nodes.
+  // pass reads these positions, so edges and pulses cannot drift out of step with nodes.
   const cssWidth = width / options.dpr;
   const cssHeight = height / options.dpr;
   const byId = new Map(
     layout.nodes.map((node) => [node.id, projectNode(node, options.motion, cssWidth, cssHeight)]),
   );
-
+  const curves = new Map<string, Curve>();
   for (const edge of layout.edges) {
     const from = byId.get(edge.from);
     const to = byId.get(edge.to);
-    if (!from || !to) continue;
-    const lit = options.highlight.has(edge.id);
-    const depth = (from.depth + to.depth) / 2;
+    if (from && to) curves.set(edge.id, { from, to, bend: (to.x - from.x) * 0.5 });
+  }
+
+  // Pathways: hairlines, the hovered domain's route in the accent.
+  for (const [id, curve] of curves) {
+    const lit = options.highlight.has(id);
+    const depth = (curve.from.depth + curve.to.depth) / 2;
     ctx.strokeStyle = lit ? options.accent : options.faint;
-    ctx.globalAlpha = Math.min(1, options.opacity * (lit ? 3.2 : depthFade(depth)));
-    ctx.lineWidth = 0.75 + depth * 0.6;
+    ctx.globalAlpha = Math.min(1, options.opacity * (lit ? 3.4 : depthFade(depth)));
+    ctx.lineWidth = lit ? 1.25 : 1;
     ctx.beginPath();
-    ctx.moveTo(from.x, from.y);
-    ctx.lineTo(to.x, to.y);
+    ctx.moveTo(curve.from.x, curve.from.y);
+    ctx.bezierCurveTo(
+      curve.from.x + curve.bend,
+      curve.from.y,
+      curve.to.x - curve.bend,
+      curve.to.y,
+      curve.to.x,
+      curve.to.y,
+    );
     ctx.stroke();
   }
 
-  // Every moving dot's current position, so the cursor lines below can reach for a particle
-  // that has drifted closer than any static node without recomputing this per line.
-  const particlePoints = particles
-    .map((particle) => {
-      const edge = layout.edges.find((candidate) => candidate.id === particle.edgeId);
-      const from = edge ? byId.get(edge.from) : undefined;
-      const to = edge ? byId.get(edge.to) : undefined;
-      if (!from || !to) return null;
-      return { particle, point: interpolate(from, to, particle.t), depth: (from.depth + to.depth) / 2 };
-    })
-    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-
-  if (options.cursor && options.cursorLineCount) {
-    const nodeTargets: CursorTarget[] = layout.nodes
-      .map((node) => byId.get(node.id))
-      .filter((point): point is Projected => !!point)
-      .map((point) => ({ x: point.x, y: point.y, depth: point.depth }));
-    const particleTargets: CursorTarget[] = particlePoints.map(({ point, depth }) => ({
-      x: point.x,
-      y: point.y,
-      depth,
-    }));
-    const targets = nearestCursorTargets(
-      [...nodeTargets, ...particleTargets],
-      options.cursor,
-      options.cursorLineCount,
-    );
-    for (const target of targets) {
-      ctx.strokeStyle = options.faint;
-      ctx.globalAlpha = Math.min(1, options.opacity * 0.8 * depthFade(target.depth));
-      ctx.lineWidth = 0.75 + target.depth * 0.6;
-      ctx.beginPath();
-      ctx.moveTo(target.x, target.y);
-      ctx.lineTo(options.cursor.x, options.cursor.y);
-      ctx.stroke();
-    }
+  // How strongly each node is firing: full as a wave front arrives, fading as it leaves.
+  const firing = new Map<string, number>();
+  const fire = (nodeId: string, since: number) => {
+    if (since < 0) return;
+    const level = Math.max(0, 1 - since / WAVE_LENGTH);
+    firing.set(nodeId, Math.max(firing.get(nodeId) ?? 0, level));
+  };
+  for (const pulse of pulses) {
+    pulse.path.forEach((edgeId, index) => {
+      const edge = layout.edges.find((candidate) => candidate.id === edgeId);
+      if (!edge) return;
+      if (index === 0) fire(edge.from, pulse.s);
+      fire(edge.to, pulse.s - (index + 1));
+    });
   }
 
+  // Nodes: hollow rings punched out of the pathways; terminals carry a core.
+  const litNodes = new Set<string>();
+  for (const edge of layout.edges) {
+    if (options.highlight.has(edge.id)) litNodes.add(edge.from).add(edge.to);
+  }
   for (const node of layout.nodes) {
     const point = byId.get(node.id);
     if (!point) continue;
-    ctx.globalAlpha = Math.min(1, options.opacity * 2.4 * depthFade(point.depth));
-    ctx.fillStyle = options.faint;
+    const radius = node.domain ? 4 : 2.75;
+    const lit = litNodes.has(node.id);
+    const level = firing.get(node.id) ?? 0;
+
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = 1;
     ctx.beginPath();
-    ctx.arc(point.x, point.y, (node.domain ? 3 : 1.8) * depthSize(point.depth), 0, Math.PI * 2);
+    ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+
+    ctx.strokeStyle = lit ? options.accent : options.faint;
+    ctx.globalAlpha = Math.min(1, options.opacity * (lit ? 3.4 : 2.2 * depthFade(point.depth)));
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (node.domain) {
+      ctx.fillStyle = lit ? options.accent : options.faint;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 1.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (level > 0) {
+      ctx.fillStyle = options.signal;
+      ctx.globalAlpha = Math.min(1, options.opacity * 3.6) * level;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, radius - 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
-  for (const { particle, point, depth } of particlePoints) {
-    ctx.globalAlpha = Math.min(1, options.opacity * (particle.accent ? 6 : 4) * depthFade(depth));
-    ctx.fillStyle = particle.accent ? options.accent : options.faint;
+  // Signals: each a short wave riding its route, displaced along the path's normal.
+  ctx.strokeStyle = options.signal;
+  ctx.lineWidth = 1.25;
+  for (const pulse of pulses) {
+    const head = Math.min(pulse.s, pulse.path.length);
+    const tail = Math.max(0, pulse.s - WAVE_LENGTH);
+    if (head <= tail) continue;
+    ctx.globalAlpha = Math.min(1, options.opacity * 3.6);
     ctx.beginPath();
-    ctx.arc(point.x, point.y, (particle.accent ? 2.6 : 2) * depthSize(depth), 0, Math.PI * 2);
-    ctx.fill();
+    const steps = Math.max(2, Math.ceil((head - tail) / 0.012));
+    let started = false;
+    for (let step = 0; step <= steps; step += 1) {
+      const s = tail + ((head - tail) * step) / steps;
+      const index = Math.min(pulse.path.length - 1, Math.floor(s));
+      const curve = curves.get(pulse.path[index] ?? '');
+      if (!curve) continue;
+      const point = along(curve, s - index);
+      const scale = Math.min(1, Math.max(0.3, Math.abs(curve.to.x - curve.from.x) / FULL_HEIGHT_SPAN));
+      const lift = actionPotential((pulse.s - s) / WAVE_LENGTH) * WAVE_HEIGHT * scale;
+      const x = point.x + point.nx * lift;
+      const y = point.y + point.ny * lift;
+      if (started) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+      started = true;
+    }
+    ctx.stroke();
   }
 
   ctx.restore();
 }
 
-/** Distance haze - far nodes read fainter, which is what sells the depth. */
+/** Distance haze - far pathways read fainter, which keeps the diagram from going flat. */
 function depthFade(depth: number) {
-  return 0.55 + depth * 0.65;
-}
-
-function depthSize(depth: number) {
-  return 0.7 + depth * 0.6;
-}
-
-function interpolate(from: Projected, to: Projected, t: number) {
-  return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+  return 0.6 + depth * 0.6;
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLattice, pathToDomain, LATTICE_COLUMNS } from './layout.ts';
+import { buildLattice, pathToDomain, routeToDomain, LATTICE_COLUMNS } from './layout.ts';
 import { DOMAINS } from '../../content/types.ts';
 
 test('layout is deterministic for the same inputs', () => {
@@ -71,4 +71,19 @@ test('edge ids are unique', () => {
 test('degenerate sizes do not throw', () => {
   assert.doesNotThrow(() => buildLattice(0, 0));
   assert.doesNotThrow(() => buildLattice(320, 480));
+});
+
+test('the route to a domain is ordered from the first column to its terminal', () => {
+  const layout = buildLattice(1200, 800);
+  const byEdge = new Map(layout.edges.map((edge) => [edge.id, edge]));
+  const byNode = new Map(layout.nodes.map((node) => [node.id, node]));
+  for (const domain of DOMAINS) {
+    const route = routeToDomain(layout, domain).map((id) => byEdge.get(id)!);
+    assert.equal(route.length, LATTICE_COLUMNS - 1);
+    assert.equal(byNode.get(route[0]!.from)?.column, 0);
+    assert.equal(byNode.get(route.at(-1)!.to)?.domain, domain);
+    for (let index = 1; index < route.length; index += 1) {
+      assert.equal(route[index]!.from, route[index - 1]!.to);
+    }
+  }
 });

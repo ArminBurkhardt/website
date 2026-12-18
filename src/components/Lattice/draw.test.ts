@@ -1,90 +1,100 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLattice } from './layout.ts';
+import { buildLattice, routeToDomain, LATTICE_COLUMNS } from './layout.ts';
 import {
-  advance,
-  spawnParticle,
-  nearestCursorTargets,
-  MAX_PARTICLES,
-  ACCENT_SHARE,
-  CURSOR_LINE_RANGE,
+  actionPotential,
+  advancePulses,
+  isSpent,
+  routePath,
+  spawnPulse,
+  MAX_PULSES,
+  WAVE_LENGTH,
 } from './draw.ts';
+import { DOMAINS } from '../../content/types.ts';
 
 const layout = buildLattice(1200, 800);
 const random = () => 0.5;
 
-test('a spawned particle sits on a real edge at the start of it', () => {
-  const particle = spawnParticle(layout, random);
-  assert.ok(layout.edges.some((edge) => edge.id === particle.edgeId));
-  assert.equal(particle.t, 0);
-  assert.ok(particle.speed > 0);
+/** A cheap deterministic stream, so the routing tests cover many different paths. */
+function stream(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
+test('a routed path is contiguous and runs from the first column to a terminal', () => {
+  const rng = stream(7);
+  const byEdge = new Map(layout.edges.map((edge) => [edge.id, edge]));
+  const byNode = new Map(layout.nodes.map((node) => [node.id, node]));
+  for (let run = 0; run < 50; run += 1) {
+    const path = routePath(layout, rng);
+    assert.equal(path.length, LATTICE_COLUMNS - 1);
+    const edges = path.map((id) => byEdge.get(id));
+    assert.ok(edges.every((edge) => edge !== undefined), 'path names an unknown edge');
+    assert.equal(byNode.get(edges[0]!.from)?.column, 0);
+    assert.notEqual(byNode.get(edges.at(-1)!.to)?.domain, null);
+    for (let index = 1; index < edges.length; index += 1) {
+      assert.equal(edges[index]!.from, edges[index - 1]!.to, 'path breaks between edges');
+    }
+  }
 });
 
-test('advancing moves a particle forward along its edge', () => {
-  const particle = spawnParticle(layout, random);
-  const [moved] = advance([particle], layout, 16, random);
+test('a spawned pulse starts at the head of its route', () => {
+  const pulse = spawnPulse(layout, random);
+  assert.equal(pulse.s, 0);
+  assert.ok(pulse.speed > 0);
+  assert.ok(pulse.path.length > 0);
+});
+
+test('a pulse can be sent down a given route', () => {
+  for (const domain of DOMAINS) {
+    const route = routeToDomain(layout, domain);
+    assert.deepEqual(spawnPulse(layout, random, route).path, route);
+  }
+});
+
+test('advancing moves a pulse forward', () => {
+  const pulse = spawnPulse(layout, random);
+  const [moved] = advancePulses([pulse], 16);
   assert.ok(moved);
-  assert.ok(moved.t > particle.t || moved.edgeId !== particle.edgeId);
+  assert.ok(moved.s > pulse.s);
 });
 
-test('a particle that runs off the last column is removed', () => {
-  const terminalEdge = layout.edges.find((edge) =>
-    layout.nodes.some((node) => node.id === edge.to && node.domain !== null),
-  );
-  assert.ok(terminalEdge);
-  const finished = [{ edgeId: terminalEdge.id, t: 0.99, speed: 0.5, accent: false }];
-  assert.equal(advance(finished, layout, 100, random).length, 0);
+test('a pulse is retired once its whole wave has reached the terminal', () => {
+  const pulse = spawnPulse(layout, random);
+  const arriving = { ...pulse, s: pulse.path.length };
+  assert.equal(isSpent(arriving), false, 'the tail is still on the path');
+  const spent = { ...pulse, s: pulse.path.length + WAVE_LENGTH - 0.001 };
+  assert.equal(advancePulses([spent], 100).length, 0);
 });
 
-test('particle count never exceeds the cap', () => {
-  let particles = Array.from({ length: MAX_PARTICLES + 10 }, () => spawnParticle(layout, random));
-  particles = advance(particles, layout, 16, random);
-  assert.ok(particles.length <= MAX_PARTICLES);
+test('pulse count never exceeds the cap', () => {
+  assert.ok(MAX_PULSES <= 3);
+  const crowd = Array.from({ length: MAX_PULSES + 5 }, () => spawnPulse(layout, random));
+  assert.ok(advancePulses(crowd, 16).length <= MAX_PULSES);
 });
 
-test('accent share stays a small minority', () => {
-  assert.ok(ACCENT_SHARE > 0 && ACCENT_SHARE <= 0.2);
+test('the action potential rests at both ends of the wave', () => {
+  assert.equal(actionPotential(0), 0);
+  assert.equal(actionPotential(1), 0);
+  assert.equal(actionPotential(-0.5), 0);
+  assert.equal(actionPotential(1.5), 0);
 });
 
-test('nearest cursor targets respects the requested count', () => {
-  const cursor = { x: 0, y: 0 };
-  const candidates = [
-    { x: 10, y: 0, depth: 0.5 },
-    { x: 20, y: 0, depth: 0.5 },
-    { x: 30, y: 0, depth: 0.5 },
-  ];
-  const targets = nearestCursorTargets(candidates, cursor, 2);
-  assert.equal(targets.length, 2);
-});
-
-test('nearest cursor targets never exceeds the number of in-range candidates', () => {
-  const cursor = { x: 0, y: 0 };
-  const candidates = [{ x: 10, y: 0, depth: 0.5 }];
-  const targets = nearestCursorTargets(candidates, cursor, 999);
-  assert.equal(targets.length, 1);
-});
-
-test('nearest cursor targets picks the actually-closest points, not just any points', () => {
-  const cursor = { x: 0, y: 0 };
-  const near = { x: 5, y: 0, depth: 0.5 };
-  const mid = { x: 20, y: 0, depth: 0.5 };
-  const far = { x: 60, y: 0, depth: 0.5 };
-  const targets = nearestCursorTargets([far, mid, near], cursor, 2);
-  assert.deepEqual(targets, [near, mid]);
-});
-
-test('nearest cursor targets excludes points beyond the connection range', () => {
-  const cursor = { x: 0, y: 0 };
-  const near = { x: 10, y: 0, depth: 0.5 };
-  const beyondRange = { x: CURSOR_LINE_RANGE + 50, y: 0, depth: 0.5 };
-  const targets = nearestCursorTargets([near, beyondRange], cursor, 2);
-  assert.deepEqual(targets, [near]);
-});
-
-test('nearest cursor targets picks a particle over a farther out-of-range static node', () => {
-  const cursor = { x: 0, y: 0 };
-  const farNode = { x: 1000, y: 1000, depth: 0.5 };
-  const nearParticle = { x: 1, y: 1, depth: 0.5 };
-  const targets = nearestCursorTargets([farNode, nearParticle], cursor, 1);
-  assert.deepEqual(targets, [nearParticle]);
+test('the action potential rises steeply, peaks once, then undershoots and recovers', () => {
+  const samples = Array.from({ length: 201 }, (_, index) => actionPotential(index / 200));
+  const peak = Math.max(...samples);
+  const trough = Math.min(...samples);
+  const peakAt = samples.indexOf(peak) / 200;
+  const troughAt = samples.indexOf(trough) / 200;
+  assert.ok(peak > 0.95 && peak <= 1, `peak ${peak}`);
+  assert.ok(peakAt < 0.25, `the rise has to be the steep side, peaked at ${peakAt}`);
+  assert.ok(trough < 0 && trough > -0.35, `undershoot must stay faint, got ${trough}`);
+  assert.ok(troughAt > peakAt, 'the undershoot follows the peak');
+  // Continuous: no step between neighbouring samples is large enough to draw a kink.
+  for (let index = 1; index < samples.length; index += 1) {
+    assert.ok(Math.abs(samples[index]! - samples[index - 1]!) < 0.08);
+  }
 });

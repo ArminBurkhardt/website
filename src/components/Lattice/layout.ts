@@ -96,20 +96,28 @@ function ensureReachable(nodes: LatticeNode[], edges: LatticeEdge[]) {
   }
 }
 
-/** Walks backwards from a domain terminal to column 0, returning the edge ids on that path. */
-export function pathToDomain(layout: LatticeLayout, domain: Domain): Set<string> {
+/**
+ * The route to a domain terminal as an ordered list of edge ids, first column to last.
+ * Walks backwards from the terminal, taking the first incoming edge at every node.
+ */
+export function routeToDomain(layout: LatticeLayout, domain: Domain): string[] {
   const terminal = layout.nodes.find((node) => node.domain === domain);
-  const path = new Set<string>();
-  if (!terminal) return path;
+  const route: string[] = [];
+  if (!terminal) return route;
 
   let current = terminal.id;
   for (let column = LATTICE_COLUMNS - 1; column > 0; column -= 1) {
     const incoming = layout.edges.find((edge) => edge.to === current);
     if (!incoming) break;
-    path.add(incoming.id);
+    route.unshift(incoming.id);
     current = incoming.from;
   }
-  return path;
+  return route;
+}
+
+/** The same route as a set, for asking whether an edge lies on it. */
+export function pathToDomain(layout: LatticeLayout, domain: Domain): Set<string> {
+  return new Set(routeToDomain(layout, domain));
 }
 
 function clamp(value: number, min: number, max: number) {
