@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('all four projects are listed with taglines visible while collapsed', async ({ page }) => {
+test('all five projects are listed with taglines visible while collapsed', async ({ page }) => {
   await page.goto('/');
   const rows = page.getByTestId('project-row');
   await expect(rows).toHaveCount(5);
@@ -50,7 +50,7 @@ test('a project with a repo shows a link, one without shows the pending note', a
   await page.getByRole('button', { name: /Tiny Mixture-of-Experts LLM/ }).click();
   await expect(
     page.getByText(
-      'Aktuell im Training - das Repository wird veröffentlicht, sobald der Lauf durch ist.',
+      'Aktuell im Training - das Repository wird veröffentlicht, sobald das Training durch ist.',
     ),
   ).toBeVisible();
 });
