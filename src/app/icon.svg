@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#0a0a0a" />
+  <rect width="64" height="64" fill="#1c1a24" />
   <text
-    x="32"
+    x="31"
     y="43"
     text-anchor="middle"
-    font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif"
-    font-size="27"
-    font-weight="700"
-    letter-spacing="-1.5"
-    fill="#fafaf9"
+    font-family="Newsreader, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    font-size="30"
+    font-weight="500"
+    letter-spacing="-1"
+    fill="#f5f2ec"
   >AB</text>
+  <circle cx="53" cy="12" r="3.5" fill="#e77a99" />
 </svg>
