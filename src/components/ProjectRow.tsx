@@ -2,7 +2,6 @@
 
 import { useId, type CSSProperties } from 'react';
 import type { Dict, Locale, Project } from '@/content/types';
-import { useLatticeHover } from './Lattice/LatticeContext';
 import styles from './ProjectRow.module.css';
 
 export function ProjectRow({
@@ -22,7 +21,6 @@ export function ProjectRow({
 }) {
   const panelId = useId();
   const copy = project[locale];
-  const { setDomain } = useLatticeHover();
   const hasLinks = project.links.repo !== null || project.links.site !== null;
   const note = copy.pendingNote ?? dict.projects.defaultPendingNote;
 
@@ -32,8 +30,6 @@ export function ProjectRow({
       data-testid="project-row"
       data-open={open}
       style={{ '--i': index } as CSSProperties}
-      onPointerEnter={() => setDomain(project.domain)}
-      onPointerLeave={() => setDomain(null)}
     >
       <button
         type="button"
@@ -41,8 +37,6 @@ export function ProjectRow({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        onFocus={() => setDomain(project.domain)}
-        onBlur={() => setDomain(null)}
       >
         <span className={`mono ${styles.index}`} aria-hidden="true">
           {String(index + 1).padStart(2, '0')}

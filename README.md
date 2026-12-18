@@ -26,7 +26,7 @@ npm run e2e
 ```
 
 The e2e suite covers both locales, both themes, the project accordion, the skills section, the
-fact grid at four viewport widths, the lattice canvas, metadata routes, and an axe accessibility
+fact grid at four viewport widths, metadata routes, and an axe accessibility
 audit.
 
 ## Editing content
@@ -41,7 +41,7 @@ All copy lives in `src/content`. Nothing needs touching in components.
 {
   id: 'my-project',
   year: '2026',
-  domain: 'ml',              // quant | ml | law - picks the lattice path that lights up on hover
+  domain: 'ml',              // quant | ml | law - shown in the row readout
   status: 'wip',             // live | wip
   links: { repo: null, site: null },
   de: { title, tagline, body, stack: ['…'], pendingNote: '…' },
@@ -73,11 +73,10 @@ grade sits on the education entry as `grade: 1.08` and is formatted per locale (
 renders as one row of the skills table; add an item to the array and it appears, add a group and
 it gets its own row. The section sits between the CV (`03`) and Contact (`05`).
 
-### Fact grid and figure caption
+### Fact grid
 
 `intro.facts` holds exactly five facts (a test enforces the count). They render five across on a
-desktop, three over two on a tablet and as label/value rows on a phone. `hero.figureLabel` and
-`hero.figure` are the caption for the background diagram at the bottom of the hero.
+desktop, three over two on a tablet and as label/value rows on a phone.
 
 ### Everything else
 
@@ -114,7 +113,7 @@ the accent and hematoxylin (indigo) is the signal colour.
 | `--fg-muted`   | `#55505c` | `#aba5b6` | Secondary text                                       |
 | `--fg-faint`   | `#69636f` | `#958fa2` | Mono labels                                          |
 | `--eosin`      | `#ad2f57` | `#e77a99` | `--accent`: section marks, progress bar, wip status  |
-| `--hematoxylin`| `#3a3888` | `#a3a1ec` | `--signal`: links, row hairlines, focus, pulses      |
+| `--hematoxylin`| `#3a3888` | `#a3a1ec` | `--signal`: links, row hairlines, focus              |
 
 Components only read `--accent` and `--signal`, so a different stain is a one-line change in
 each theme block. The verdigris alternative is `#1b5e63` on paper and `#56a3a6` in the darkroom.
@@ -148,23 +147,6 @@ open graph image is the exception; it reads static woff files from `@fontsource`
   and not a time scale, as the periods are free text per locale.
 - **Hover**: a 2px signal hairline on the left of a row, underlines that move down slightly and
   arrows that move 2px. Nothing bounces or glows.
-
-### Background diagram
-
-The canvas (`src/components/Lattice/`) draws sparse expert routing as a fixed network of
-hairline paths from the left edge to four terminals: Quant, ML, Law and Access. Every few seconds
-a signal enters and one outgoing path wins at each node, which is what top-k gating does in a
-mixture-of-experts model. The signal is drawn as a short wave shaped like an action potential
-(steep rise, slower fall, faint undershoot) that travels along its path, and each node fills
-briefly as the wave arrives. At most three signals are in flight.
-
-Hovering or focusing a project row draws the path to that project's domain in the accent, and new
-signals take that path while the hover lasts. At 720px and below the path is not drawn, as the
-diagram sits right behind the text there. The layout is generated from a fixed seed, so it
-renders identically on every load. Scrolling tilts the outer columns slightly; nothing else
-moves. The loop pauses on hidden tabs, and `prefers-reduced-motion` reduces it to a static frame
-with one frozen signal. Stroke colours and opacity come from `--lattice`, `--lattice-opacity`,
-`--accent` and `--signal`.
 
 ## Deployment
 

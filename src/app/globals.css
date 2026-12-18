@@ -1,7 +1,7 @@
 /*
  * Tokens. The palette follows the logic of an H&E-stained slide on journal paper:
- * eosin (rose) is the scarce accent, hematoxylin (indigo) is the signal colour for data,
- * links and the routing pulses. To try another signal - the verdigris alternative is
+ * eosin (rose) is the scarce accent, hematoxylin (indigo) is the signal colour for data
+ * and links. To try another signal - the verdigris alternative is
  * #1b5e63 on paper and #56a3a6 in the darkroom - change --signal in the two blocks below
  * and nothing else. Every text colour here clears WCAG AA (4.5:1) against --bg and --surface.
  */
@@ -17,9 +17,6 @@
   --rule-strong: rgba(236, 231, 239, 0.3);
   --eosin: #e77a99;
   --hematoxylin: #a3a1ec;
-  /* Decorative canvas stroke - tuned per theme so the diagram never competes with text. */
-  --lattice: #958fa2;
-  --lattice-opacity: 0.2;
 
   /* Roles. Components only ever read these two, never the stain names. */
   --accent: var(--eosin);
@@ -53,16 +50,6 @@
   --rule-strong: rgba(28, 26, 36, 0.34);
   --eosin: #ad2f57;
   --hematoxylin: #3a3888;
-  --lattice: #69636f;
-  --lattice-opacity: 0.2;
-}
-
-/* On a phone the diagram is squeezed into a narrow column right behind the text. */
-@media (max-width: 720px) {
-  :root,
-  :root[data-theme='light'] {
-    --lattice-opacity: 0.08;
-  }
 }
 
 *,

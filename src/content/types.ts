@@ -66,7 +66,6 @@ export type Dict = {
     themeToLight: string;
     themeToDark: string;
     localeSwitch: string;
-    latticeAlt: string;
   };
   notFound: { metaTitle: string; heading: string; body: string; home: string };
   hero: {
@@ -74,7 +73,6 @@ export type Dict = {
     name: string;
     positioning: string;
     scroll: string;
-    /** Caption for the background diagram, e.g. `Fig. 1` plus one sentence. */
   };
   intro: { index: string; label: string; body: string; facts: Fact[] };
   cv: {
