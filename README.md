@@ -171,14 +171,16 @@ and leaves it out when there is no room. Without WebGL the hero keeps the forms 
 **Page.** `Stains.tsx` carries the same stains down the page. Each section sits in a band with
 two to four forms, placed in percent of the band so they keep their place when a row opens.
 Their centres lie at or beyond the side edges, so the colour gathers in the margins and stays
-faint behind the text column. They do not move. `main` is the ground they blend against, so it
+faint behind the text column; below the full page width, where the margins go, they are weaker.
+They do not move. `main` is the ground they blend against, so it
 paints `--bg` itself and neither a band nor its wrapper may become a stacking context.
 
 **Motion and contrast.** Nothing is linked to scrolling. The drift and the cell pause while the
 hero is off screen or the tab is hidden (`data-state` on the field says which), and under
 `prefers-reduced-motion` both stand still. axe cannot judge text over gradients, so
 `e2e/field.spec.ts` measures it: the hero text at three poses of the drift, and every line of
-text on the page, the header and the section marker included, a screen at a time in both themes.
+text on the page, the header and the section marker included, a screen at a time, in both themes
+and from phone to desktop widths.
 
 ## Deployment
 

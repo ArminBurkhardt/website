@@ -19,7 +19,7 @@ export function placeCell(width: number, height: number, boxes: Box[]): Cell | n
   const pad = 30 * glow;
   const top = HEADER + 26 * glow;
   const largest = Math.min(250, Math.min(width, height) * 0.27);
-  const centre = (rx: number) => (width < 720 ? width - rx * 0.66 : width * 0.8);
+  const centre = (rx: number) => Math.min(width * 0.8, width - rx * 0.66);
 
   // Try the lowest floor first: the hero itself, then the top of each text box.
   const floors = [height * 0.72, ...boxes.map((box) => box.top - pad)].sort((a, b) => b - a);
@@ -30,7 +30,7 @@ export function placeCell(width: number, height: number, boxes: Box[]): Cell | n
     const cx = centre(rx);
     const cy = top + ry;
     const clear = boxes.every(
-      (box) => box.top - pad >= cy + ry || box.right + pad <= cx - rx || box.left - pad >= cx + rx,
+      (box) => box.top - pad >= cy + ry - 0.5 || box.right + pad <= cx - rx || box.left - pad >= cx + rx,
     );
     if (clear) return { cx, cy, rx, ry, glow };
   }

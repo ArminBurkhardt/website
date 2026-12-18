@@ -49,6 +49,14 @@ test('on a phone the cell is cropped by the right edge and stays above the text'
   assert.ok(cell.glow < 1);
 });
 
+test('a cell that ends exactly on its floor is kept', () => {
+  const tablet: Box[] = [
+    { left: 37, top: 411, right: 703, bottom: 427 },
+    { left: 34, top: 447, right: 703, bottom: 520 },
+  ];
+  for (const width of [725, 740, 768, 1000]) assert.ok(placeCell(width, 900, tablet));
+});
+
 test('with no room above the text there is no cell', () => {
   const squeezed: Box[] = [{ left: 20, top: 96, right: 800, bottom: 180 }];
   assert.equal(placeCell(844, 390, squeezed), null);

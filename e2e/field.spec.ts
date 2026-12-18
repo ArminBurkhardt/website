@@ -165,24 +165,41 @@ for (const theme of ['light', 'dark'] as const) {
  * of them. So the whole page is walked a screen at a time and every line of text on it is
  * measured the same way. Reduced motion holds the field still and reveals every section.
  */
+const WALKS = [
+  { path: '/', width: 1440, height: 900, open: false },
+  { path: '/', width: 1440, height: 900, open: true },
+  { path: '/en', width: 1440, height: 900, open: false },
+  { path: '/', width: 1024, height: 768, open: false },
+  { path: '/', width: 768, height: 1024, open: false },
+  { path: '/', width: 740, height: 900, open: false },
+  { path: '/', width: 390, height: 844, open: false },
+  { path: '/en', width: 390, height: 844, open: false },
+];
+
 for (const theme of ['light', 'dark'] as const) {
-  for (const viewport of [
-    { width: 1440, height: 900 },
-    { width: 390, height: 844 },
-  ]) {
-    test(`all text clears AA over the ${theme} stains at ${viewport.width}px`, async ({ page }) => {
+  for (const { path, open, ...viewport } of WALKS) {
+    const rows = open ? ' with every project open' : '';
+    test(`all text on ${path} clears AA over the ${theme} stains at ${viewport.width}px${rows}`, async ({
+      page,
+    }) => {
       test.slow();
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto('/');
+      await page.goto(path);
       await page.evaluate((value) => {
         document.documentElement.setAttribute('data-theme', value);
       }, theme);
       await expect(cell(page)).toHaveAttribute('data-drawn', 'true');
+      if (open) {
+        for (const row of await page.getByTestId('project-row').getByRole('button').all()) {
+          await row.click();
+        }
+      }
       const hide = await page.addStyleTag({ content: '/* filled in below */' });
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
 
       let measured = 0;
+      let onMarker = 0;
       let worst = { ratio: Infinity, at: '' };
       for (let top = 0; top < height; top += viewport.height - 140) {
         await hide.evaluate((style) => (style.textContent = ''));
@@ -190,7 +207,16 @@ for (const theme of ['light', 'dark'] as const) {
         await page.waitForTimeout(250);
         const lines = await page.evaluate(() => {
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          const found: { x: number; y: number; width: number; height: number; color: string }[] = [];
+          const chip = document.querySelector('[data-testid="section-marker"]')?.parentElement;
+          const cover = chip?.getBoundingClientRect();
+          const found: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+            color: string;
+            marker: boolean;
+          }[] = [];
           for (let node = walker.nextNode(); node; node = walker.nextNode()) {
             const parent = node.parentElement;
             if (!node.textContent?.trim() || !parent) continue;
@@ -203,10 +229,22 @@ for (const theme of ['light', 'dark'] as const) {
               const width = Math.min(window.innerWidth, Math.ceil(box.right)) - x;
               const height = Math.min(window.innerHeight, Math.ceil(box.bottom)) - y;
               if (width < 8 || height < 8) continue;
-              // Text that has scrolled under the header is covered, not on the field.
+              // Text that has scrolled under the header or the marker is covered by them,
+              // not lying on the field.
+              const marker = chip?.contains(parent) ?? false;
               const hit = document.elementFromPoint(x + width / 2, y + height / 2);
-              if (hit && !parent.contains(hit) && !hit.contains(parent)) continue;
-              found.push({ x, y, width, height, color });
+              if (hit?.closest('header') && !parent.closest('header')) continue;
+              if (
+                cover &&
+                !marker &&
+                x < cover.right &&
+                x + width > cover.left &&
+                y < cover.bottom &&
+                y + height > cover.top
+              ) {
+                continue;
+              }
+              found.push({ x, y, width, height, color, marker });
             }
           }
           return found;
@@ -223,8 +261,11 @@ for (const theme of ['light', 'dark'] as const) {
           if (ratio < worst.ratio) worst = { ratio, at: `${line.color} at ${line.x},${top + line.y}` };
         });
         measured += ratios.length;
+        onMarker += lines.filter((line) => line.marker).length;
       }
       expect(measured).toBeGreaterThan(100);
+      // The marker floats over every stain on the right; make sure it was not skipped.
+      if (viewport.width >= 1024) expect(onMarker).toBeGreaterThan(0);
       expect(worst.ratio, worst.at).toBeGreaterThanOrEqual(4.5);
     });
   }

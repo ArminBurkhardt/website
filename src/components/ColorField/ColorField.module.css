@@ -143,8 +143,8 @@
   animation-play-state: paused;
 }
 
-/* On a phone the text runs the full width, so the field keeps to the top and the right. */
-@media (max-width: 720px) {
+/* On a phone or a tablet the text runs the full width: the field keeps to the top and right. */
+@media (max-width: 1000px) {
   .forms {
     mask-image:
       linear-gradient(

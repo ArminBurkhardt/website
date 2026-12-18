@@ -21,7 +21,16 @@
   opacity: calc(var(--page-stain-strength) * var(--weight));
 }
 
-/* On a phone the text runs from edge to edge, right over the centres of the stains. */
+/*
+ * Below the full page width there are no margins left for the colour: the text comes up
+ * to the stains on a tablet, and on a phone it runs right over their centres.
+ */
+@media (max-width: 1100px) {
+  .stain {
+    opacity: calc(var(--page-stain-strength) * var(--weight) * 0.72);
+  }
+}
+
 @media (max-width: 720px) {
   .stain {
     opacity: calc(var(--page-stain-strength) * var(--weight) * 0.5);
