@@ -1,9 +1,8 @@
 /*
- * An out-of-focus colour field behind the hero. Each form is a soft radial gradient, so
- * nothing is blurred at runtime, and only its transform is animated. The forms stain the
- * paper (multiply) and glow in the darkroom (screen); the mask keeps the left edge, where
- * the small labels sit, on plain ground, holds the field back under the header and lets it
- * run out into the page below.
+ * An out-of-focus colour field behind the hero. The forms are the soft stains of
+ * soft.module.css, and here only their transform is animated. The mask keeps the left edge,
+ * where the small labels sit, on plain ground, holds the field back under the header and
+ * lets it run out into the stains of the page below.
  */
 .field {
   position: absolute;
@@ -27,25 +26,6 @@
 }
 
 .form {
-  position: absolute;
-  left: calc(var(--x) - var(--w) / 2);
-  top: calc(var(--y) - var(--h) / 2);
-  width: var(--w);
-  height: var(--h);
-  border-radius: 50%;
-  /* A gaussian-like falloff: a plain two-stop gradient shows its edge. */
-  background: radial-gradient(
-    closest-side,
-    var(--c) 0%,
-    color-mix(in srgb, var(--c) 93%, transparent) 15%,
-    color-mix(in srgb, var(--c) 75%, transparent) 30%,
-    color-mix(in srgb, var(--c) 52%, transparent) 45%,
-    color-mix(in srgb, var(--c) 30%, transparent) 60%,
-    color-mix(in srgb, var(--c) 13%, transparent) 75%,
-    color-mix(in srgb, var(--c) 4%, transparent) 88%,
-    transparent 100%
-  );
-  mix-blend-mode: var(--stain-blend);
   will-change: transform;
   animation: var(--drift) var(--period) ease-in-out infinite alternate;
 }
@@ -145,6 +125,20 @@
   mask-composite: intersect;
 }
 
+/*
+ * The cell. Its script sizes and places it; it stays invisible until its first frame, so
+ * the hero never shows an empty canvas.
+ */
+.cell {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 1400ms ease-out;
+}
+
+.cell[data-drawn='true'] {
+  opacity: 1;
+}
+
 .field[data-state='paused'] .form {
   animation-play-state: paused;
 }
@@ -169,5 +163,9 @@
 @media (prefers-reduced-motion: reduce) {
   .form {
     animation: none;
+  }
+
+  .cell {
+    transition: none;
   }
 }

@@ -8,6 +8,7 @@ import { Projects } from './Projects';
 import { Skills } from './Skills';
 import { Links } from './Links';
 import { Footer } from './Footer';
+import { Stained } from './ColorField/Stains';
 import styles from './Site.module.css';
 
 export function Site({ locale }: { locale: Locale }) {
@@ -18,13 +19,23 @@ export function Site({ locale }: { locale: Locale }) {
         {dict.a11y.skipToContent}
       </a>
       <Chrome dict={dict} locale={locale} />
-      <main>
+      <main className={styles.main}>
         <Hero dict={dict} />
-        <Intro dict={dict} />
-        <Projects dict={dict} locale={locale} />
-        <Cv dict={dict} locale={locale} />
-        <Skills dict={dict} />
-        <Links dict={dict} />
+        <Stained band="intro">
+          <Intro dict={dict} />
+        </Stained>
+        <Stained band="projects">
+          <Projects dict={dict} locale={locale} />
+        </Stained>
+        <Stained band="cv">
+          <Cv dict={dict} locale={locale} />
+        </Stained>
+        <Stained band="skills">
+          <Skills dict={dict} />
+        </Stained>
+        <Stained band="links">
+          <Links dict={dict} />
+        </Stained>
       </main>
       <Footer dict={dict} />
     </>

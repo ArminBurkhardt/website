@@ -12,13 +12,13 @@
   --fg: #ece7ef;
   --fg-muted: #aba5b6;
   /* The mono labels sit well under the large-text exemption, so they need the full ratio. */
-  --fg-faint: #958fa2;
+  --fg-faint: #9f99ac;
   --rule: rgba(236, 231, 239, 0.13);
   --rule-strong: rgba(236, 231, 239, 0.3);
   --eosin: #e77a99;
   --hematoxylin: #a3a1ec;
 
-  /* The hero colour field: glows in the darkroom, stains on paper. */
+  /* The colour field: glows in the darkroom, stains on paper. */
   --stain-eosin: #a93a64;
   --stain-rose: #5e2a55;
   --stain-violet: #4b46b4;
@@ -26,6 +26,15 @@
   --stain-blend: screen;
   --stain-strength: 0.62;
   --stain-grain: 0.04;
+  /* The same stains carried down the page, where they lie closer to small text. */
+  --page-stain-strength: 0.55;
+
+  /* The cell in the hero: lit from within in the darkroom, stained on paper. */
+  --cell-core: #ffe9f1;
+  --cell-rim: #f08fb1;
+  --cell-halo: #d9558a;
+  --cell-nucleus: #6f6ae6;
+  --cell-strength: 0.8;
 
   /* Roles. Components only ever read these two, never the stain names. */
   --accent: var(--eosin);
@@ -54,7 +63,7 @@
   --surface: #fbf9f5;
   --fg: #1c1a24;
   --fg-muted: #55505c;
-  --fg-faint: #69636f;
+  --fg-faint: #625c68;
   --rule: rgba(28, 26, 36, 0.14);
   --rule-strong: rgba(28, 26, 36, 0.34);
   --eosin: #ad2f57;
@@ -66,6 +75,12 @@
   --stain-blend: multiply;
   --stain-strength: 0.85;
   --stain-grain: 0.04;
+  --page-stain-strength: 0.62;
+  --cell-core: #c2416f;
+  --cell-rim: #d9608a;
+  --cell-halo: #e585a6;
+  --cell-nucleus: #6a64c8;
+  --cell-strength: 0.75;
 }
 
 *,

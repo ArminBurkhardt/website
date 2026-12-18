@@ -1,0 +1,45 @@
+/*
+ * The page below the hero. `main` is the ground the stains blend against (see
+ * Site.module.css); a band only gives them something to be placed in. Neither the band nor
+ * the wrapper may become a stacking context, or the stains would lose that ground.
+ */
+.band {
+  position: relative;
+}
+
+.stains {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Behind the text of the band. The sizes have a floor, so a phone gets a field and not dots. */
+.stain {
+  z-index: -1;
+  --w: max(calc(var(--w-vw) * 1vw), 26rem);
+  --h: max(calc(var(--h-vw) * 1vw), 34rem);
+  opacity: calc(var(--page-stain-strength) * var(--weight));
+}
+
+/* On a phone the text runs from edge to edge, right over the centres of the stains. */
+@media (max-width: 720px) {
+  .stain {
+    opacity: calc(var(--page-stain-strength) * var(--weight) * 0.5);
+  }
+}
+
+.stain[data-tone='eosin'] {
+  --c: var(--stain-eosin);
+}
+
+.stain[data-tone='rose'] {
+  --c: var(--stain-rose);
+}
+
+.stain[data-tone='violet'] {
+  --c: var(--stain-violet);
+}
+
+.stain[data-tone='indigo'] {
+  --c: var(--stain-indigo);
+}

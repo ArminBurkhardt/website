@@ -64,7 +64,7 @@ test('skills render every group with its items in both locales', async ({ page }
 test('skills sit between the cv and the contact section', async ({ page }) => {
   await page.goto('/');
   const order = await page
-    .locator('main > section')
+    .locator('main section')
     .evaluateAll((sections) => sections.map((section) => section.id));
   expect(order).toEqual(['start', 'intro', 'projects', 'cv', 'skills', 'links']);
 });

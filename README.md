@@ -26,7 +26,7 @@ npm run e2e
 ```
 
 The e2e suite covers both locales, both themes, the project accordion, the skills section, the
-fact grid at four viewport widths, the hero field, metadata routes, and an axe accessibility
+fact grid at four viewport widths, the colour field, metadata routes, and an axe accessibility
 audit.
 
 ## Editing content
@@ -111,7 +111,7 @@ the accent and hematoxylin (indigo) is the signal colour.
 | `--bg`         | `#f5f2ec` | `#121019` | Page                                                 |
 | `--fg`         | `#1c1a24` | `#ece7ef` | Text                                                 |
 | `--fg-muted`   | `#55505c` | `#aba5b6` | Secondary text                                       |
-| `--fg-faint`   | `#69636f` | `#958fa2` | Mono labels                                          |
+| `--fg-faint`   | `#625c68` | `#9f99ac` | Mono labels                                          |
 | `--eosin`      | `#ad2f57` | `#e77a99` | `--accent`: section marks, progress bar, wip status  |
 | `--hematoxylin`| `#3a3888` | `#a3a1ec` | `--signal`: links, row hairlines, focus              |
 
@@ -148,24 +148,37 @@ open graph image is the exception; it reads static woff files from `@fontsource`
 - **Hover**: a 2px signal hairline on the left of a row, underlines that move down slightly and
   arrows that move 2px. Nothing bounces or glows.
 
-### Hero field
+### Colour field
 
-Behind the hero lies an out-of-focus colour field (`src/components/ColorField/`): five large
-forms in eosin, rose and hematoxylin violet. It is CSS only. Each form is a radial gradient
-with a gaussian-like falloff, so nothing is blurred at runtime, and only its `transform` is
-animated. The forms follow the theme through the `--stain-*` tokens in `globals.css`: they
-multiply onto the paper and screen onto the darkroom ground.
+The page lies on an out-of-focus colour field in eosin, rose and hematoxylin violet
+(`src/components/ColorField/`). Every form is a radial gradient with a gaussian-like falloff
+(`soft.module.css`), so nothing is blurred at runtime. The forms follow the theme through the
+`--stain-*` tokens in `globals.css`: they multiply onto the paper and screen onto the darkroom
+ground.
 
-A mask keeps the field off the left edge, where the mono labels sit, holds it back under the
-header and lets it run out into the page before the hero ends. On a phone, where the text runs
-the full width, the colour stays above the text. A fine grain in the text ink dithers the
-gradients, which would band otherwise. axe cannot judge text over gradients, so
-`e2e/field.spec.ts` measures the contrast of the hero text against the rendered field in both
-themes.
+**Hero.** Five large forms drift behind the hero on cycles of 46 to 70 seconds; only their
+`transform` is animated. A mask keeps them off the left edge, where the mono labels sit, holds
+them back under the header and lets them run out before the hero ends. A fine grain in the text
+ink dithers the gradients, which would band otherwise.
 
-The forms drift on cycles of 46 to 70 seconds. Nothing is linked to scrolling. The drift pauses
-while the hero is off screen or the tab is hidden (`data-state` on the field says which), and
-under `prefers-reduced-motion` the field is still.
+In the upper right of that field lies one cell: a membrane with a soft bloom under its lower arc
+and a violet nucleus. On paper it reads as a stained cell, in the darkroom as a lit one; its
+inks are the `--cell-*` tokens. It is a small WebGL canvas, only as large as the cell and its
+bloom, drawn at 30 frames a second with the pixel ratio capped at 2. `geometry.ts` places it
+above the hero text and never over it, pushes it part of the way off the right edge on a phone,
+and leaves it out when there is no room. Without WebGL the hero keeps the forms alone.
+
+**Page.** `Stains.tsx` carries the same stains down the page. Each section sits in a band with
+two to four forms, placed in percent of the band so they keep their place when a row opens.
+Their centres lie at or beyond the side edges, so the colour gathers in the margins and stays
+faint behind the text column. They do not move. `main` is the ground they blend against, so it
+paints `--bg` itself and neither a band nor its wrapper may become a stacking context.
+
+**Motion and contrast.** Nothing is linked to scrolling. The drift and the cell pause while the
+hero is off screen or the tab is hidden (`data-state` on the field says which), and under
+`prefers-reduced-motion` both stand still. axe cannot judge text over gradients, so
+`e2e/field.spec.ts` measures it: the hero text at three poses of the drift, and every line of
+text on the page, the header and the section marker included, a screen at a time in both themes.
 
 ## Deployment
 

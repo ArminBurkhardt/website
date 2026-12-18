@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 
 const field = (page: Page) => page.getByTestId('hero-field');
 const form = (page: Page) => field(page).locator('span').first();
+const cell = (page: Page) => page.getByTestId('hero-cell');
+const stains = (page: Page) => page.getByTestId('page-stains');
 
 test('the hero field is decorative and lets clicks through', async ({ page }) => {
   await page.goto('/');
@@ -44,11 +46,58 @@ test('the field stops drifting off-screen and on a hidden tab', async ({ page })
   await expect(form(page)).toHaveCSS('animation-play-state', 'paused');
 });
 
-test('reduced motion shows the field at rest', async ({ page }) => {
+test('reduced motion shows the field and the cell at rest', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(field(page)).toHaveAttribute('data-state', 'static');
   await expect(form(page)).toHaveCSS('animation-name', 'none');
+  await expect(cell(page)).toHaveAttribute('data-drawn', 'true');
+  await page.waitForTimeout(1200);
+  const first = await field(page).screenshot();
+  await page.waitForTimeout(700);
+  const second = await field(page).screenshot();
+  expect(first.equals(second)).toBe(true);
+});
+
+test('the cell is drawn above the hero text and never over it', async ({ page }) => {
+  await page.goto('/');
+  await expect(cell(page)).toHaveAttribute('data-drawn', 'true');
+  await expect(cell(page)).toBeVisible();
+  const box = (await cell(page).boundingBox())!;
+  const name = (await page.locator('#hero-name').boundingBox())!;
+  // The canvas carries the bloom as well; the membrane itself ends well inside it.
+  expect(box.y + box.height * 0.6).toBeLessThan(name.y);
+  expect(box.x + box.width / 2).toBeGreaterThan(page.viewportSize()!.width / 2);
+});
+
+test('the cell is left out when there is no room above the text', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+  await expect(field(page)).toHaveAttribute('data-state', 'running');
+  await expect(cell(page)).toBeHidden();
+});
+
+test('the stains run down the whole page, stand still and stay out of the way', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(stains(page)).toHaveCount(5);
+  for (const band of await stains(page).all()) {
+    await expect(band).toHaveAttribute('aria-hidden', 'true');
+    await expect(band).toHaveCSS('pointer-events', 'none');
+    await expect(band.locator('span').first()).toHaveCSS('animation-name', 'none');
+    await expect(band.locator('span').first()).toHaveCSS('mix-blend-mode', 'multiply');
+  }
+  // They reach past the side edges without widening the page.
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  // A stain colours the margin beside the first section, and it scrolls with the page.
+  const top = () => stains(page).first().locator('span').first().evaluate((el) => el.getBoundingClientRect().top);
+  const before = await top();
+  await page.evaluate(() => window.scrollBy({ top: 300, behavior: 'instant' }));
+  expect(await top()).toBeCloseTo(before - 300, 0);
 });
 
 /**
@@ -107,6 +156,76 @@ for (const theme of ['light', 'dark'] as const) {
         const ratios = await measure(page, shot, lines);
         for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
       }
+    });
+  }
+}
+
+/**
+ * The stains run behind every section, and the header and the section marker pass over all
+ * of them. So the whole page is walked a screen at a time and every line of text on it is
+ * measured the same way. Reduced motion holds the field still and reveals every section.
+ */
+for (const theme of ['light', 'dark'] as const) {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    test(`all text clears AA over the ${theme} stains at ${viewport.width}px`, async ({ page }) => {
+      test.slow();
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      await page.evaluate((value) => {
+        document.documentElement.setAttribute('data-theme', value);
+      }, theme);
+      await expect(cell(page)).toHaveAttribute('data-drawn', 'true');
+      const hide = await page.addStyleTag({ content: '/* filled in below */' });
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+
+      let measured = 0;
+      let worst = { ratio: Infinity, at: '' };
+      for (let top = 0; top < height; top += viewport.height - 140) {
+        await hide.evaluate((style) => (style.textContent = ''));
+        await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+        await page.waitForTimeout(250);
+        const lines = await page.evaluate(() => {
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          const found: { x: number; y: number; width: number; height: number; color: string }[] = [];
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const parent = node.parentElement;
+            if (!node.textContent?.trim() || !parent) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const color = getComputedStyle(parent).color;
+            for (const box of range.getClientRects()) {
+              const x = Math.max(0, Math.floor(box.left));
+              const y = Math.max(0, Math.floor(box.top));
+              const width = Math.min(window.innerWidth, Math.ceil(box.right)) - x;
+              const height = Math.min(window.innerHeight, Math.ceil(box.bottom)) - y;
+              if (width < 8 || height < 8) continue;
+              // Text that has scrolled under the header is covered, not on the field.
+              const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+              if (hit && !parent.contains(hit) && !hit.contains(parent)) continue;
+              found.push({ x, y, width, height, color });
+            }
+          }
+          return found;
+        });
+        await hide.evaluate((style) => {
+          style.textContent =
+            '*, *::before, *::after { color: transparent !important; border-color: transparent !important; }';
+        });
+        await page.waitForTimeout(50);
+        const shot = (await page.screenshot()).toString('base64');
+        const ratios = await measure(page, shot, lines);
+        ratios.forEach((ratio, index) => {
+          const line = lines[index]!;
+          if (ratio < worst.ratio) worst = { ratio, at: `${line.color} at ${line.x},${top + line.y}` };
+        });
+        measured += ratios.length;
+      }
+      expect(measured).toBeGreaterThan(100);
+      expect(worst.ratio, worst.at).toBeGreaterThanOrEqual(4.5);
     });
   }
 }

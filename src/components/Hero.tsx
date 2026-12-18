@@ -13,13 +13,13 @@ export function Hero({ dict }: { dict: Dict }) {
       <ColorField />
       <div className={styles.inner}>
         <div className={styles.plate}>
-          <p className={`mono ${styles.kicker}`} style={{ '--i': 0 } as CSSProperties}>
+          <p className={`mono ${styles.kicker}`} style={{ '--i': 0 } as CSSProperties} data-cell-avoid>
             {dict.hero.kicker}
           </p>
-          <h1 id="hero-name" className={styles.name} style={{ '--i': 1 } as CSSProperties}>
+          <h1 id="hero-name" className={styles.name} style={{ '--i': 1 } as CSSProperties} data-cell-avoid>
             {dict.hero.name}
           </h1>
-          <p className={styles.positioning} style={{ '--i': 2 } as CSSProperties}>
+          <p className={styles.positioning} style={{ '--i': 2 } as CSSProperties} data-cell-avoid>
             {dict.hero.positioning}
           </p>
         </div>
