@@ -58,7 +58,7 @@ const WIDE: Slot[] = [
 const TALL: Slot[] = [
   { x: 0.66, y: 0.21, r: 104, min: 50, depth: 0, weight: 1 },
   { x: 1.0, y: 0.33, r: 150, min: 60, depth: 1.85, weight: 1 },
-  { x: 0.24, y: 0.27, r: 44, min: 22, depth: 1, weight: 1 },
+  { x: 0.5, y: 0.33, r: 44, min: 22, depth: 1, weight: 1 },
   { x: 0.9, y: 0.13, r: 22, min: 12, depth: 1.75, weight: 0.9 },
   { x: 0.42, y: 0.14, r: 26, min: 14, depth: -0.7, weight: 0.85 },
 ];

@@ -133,6 +133,10 @@ test('on a phone and a tablet the cells stay above and beside the text', () => {
     const cells = placeCells(width, height, boxes);
     assert.ok(cells.length >= 3 && cells.length <= 6);
     assert.ok(cells.every((cell) => cell.scale <= 1 && cell.cy < boxes[1]!.bottom));
+    // Both cells the focus visits lie in the right part, among the colour.
+    const focal = cells.filter((cell) => cell.depth === 0 || cell.depth === 1);
+    assert.equal(focal.length, 2);
+    assert.ok(focal.every((cell) => cell.cx > width * 0.4));
     assert.ok(clears(cells, boxes));
   }
 });
