@@ -88,7 +88,9 @@ export default async function Image() {
         <div style={{ fontSize: 132, letterSpacing: -4.5, lineHeight: 1, marginTop: 14 }}>
           {dict.hero.name}
         </div>
-        <div style={{ fontSize: 34, lineHeight: 1.35, color: MUTED, marginTop: 26, maxWidth: 940 }}>
+        <div
+          style={{ fontSize: 34, lineHeight: 1.35, color: MUTED, marginTop: 26, maxWidth: 940, whiteSpace: 'pre-line' }}
+        >
           {dict.hero.positioning}
         </div>
         <div style={{ height: 1, width: '100%', background: RULE, marginTop: 40 }} />

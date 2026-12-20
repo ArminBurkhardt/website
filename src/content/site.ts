@@ -22,8 +22,8 @@ const de: Dict = {
   hero: {
     kicker: 'Informatikstudent · Universität Tübingen',
     name: 'Armin Burkhardt',
-    positioning:
-      'Ich entwickle ML- und LLM-Systeme; besonders interessiert mich ihr Einsatz dort, wo Fehler teuer sind, wie in Medizin, Recht und Finanzen.',
+    // The line break is kept on the page: one line for what, one for where.
+    positioning: 'Machine Learning und LLM-Systeme\nin Medizin, Recht und Finanzen',
     scroll: 'Scrollen',
   },
   intro: {
@@ -128,8 +128,7 @@ const en: Dict = {
   hero: {
     kicker: 'Computer Science Student · University of Tübingen',
     name: 'Armin Burkhardt',
-    positioning:
-      'I build ML and LLM systems; I am most interested in using them where mistakes are expensive, like medicine, law and finance.',
+    positioning: 'Machine learning and LLM systems\nin medicine, law and finance',
     scroll: 'Scroll',
   },
   intro: {

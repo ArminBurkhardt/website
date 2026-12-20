@@ -4,12 +4,12 @@ test('german hero renders name, kicker and positioning', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Armin Burkhardt');
   await expect(page.getByText('Informatikstudent · Universität Tübingen')).toBeVisible();
-  await expect(page.getByText(/Ich entwickle ML- und LLM-Systeme/)).toBeVisible();
+  await expect(page.getByText(/Machine Learning und LLM-Systeme\s+in Medizin, Recht und Finanzen/)).toBeVisible();
 });
 
 test('english hero renders the translated positioning', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.getByText(/I build ML and LLM systems/)).toBeVisible();
+  await expect(page.getByText(/Machine learning and LLM systems\s+in medicine, law and finance/)).toBeVisible();
 });
 
 test('hero occupies the first viewport', async ({ page }) => {

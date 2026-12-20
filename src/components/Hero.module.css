@@ -80,6 +80,8 @@
   letter-spacing: -0.005em;
   color: var(--fg-muted);
   text-wrap: pretty;
+  /* The copy breaks between what and where. */
+  white-space: pre-line;
 }
 
 .foot {
