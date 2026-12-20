@@ -114,8 +114,9 @@
   display: flex;
   align-items: flex-end;
   gap: 0.85rem;
-  padding: 0.35rem 0 0.35rem 0.6rem;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  padding: 0.35rem 0;
+  /* With no ground of its own it lies straight on the stains, so it takes the full ink. */
+  color: var(--fg);
   /* It floats over rows as they scroll past and must not swallow their clicks. */
   pointer-events: none;
 }

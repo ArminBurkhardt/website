@@ -81,33 +81,38 @@ test('every cv entry carries one mark, and the drawn ones are hidden from assist
   }
 });
 
-test('a drawn icon takes the signal colour on hover and focus of its link', async ({ page }) => {
+test('a drawn icon is in the signal colour and turns to the accent on hover and focus', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const link = page.locator('#cv').getByTestId('org-link').filter({ hasText: 'Eingebettete Systeme' });
   await link.scrollIntoViewIfNeeded();
   const entry = page.getByTestId('cv-entry').filter({ hasText: 'Eingebettete Systeme' });
   const colours = () =>
-    entry.evaluate((li) => ({
-      icon: getComputedStyle(li.querySelector('[data-testid="org-mark"] svg')!).stroke,
-      text: getComputedStyle(li.querySelector('[data-testid="org-mark-link"]')!).color,
-      signal: (() => {
+    entry.evaluate((li) => {
+      const resolve = (value: string) => {
         const probe = document.createElement('i');
-        probe.style.color = 'var(--signal)';
+        probe.style.color = value;
         li.append(probe);
-        const value = getComputedStyle(probe).color;
+        const colour = getComputedStyle(probe).color;
         probe.remove();
-        return value;
-      })(),
-    }));
+        return colour;
+      };
+      return {
+        icon: getComputedStyle(li.querySelector('[data-testid="org-mark"] svg')!).stroke,
+        signal: resolve('var(--signal)'),
+        accent: resolve('var(--accent)'),
+      };
+    });
   const rest = await colours();
-  expect(rest.icon).toBe(rest.text);
+  expect(rest.icon).toBe(rest.signal);
   await link.hover();
-  await expect.poll(async () => (await colours()).icon).toBe(rest.signal);
+  await expect.poll(async () => (await colours()).icon).toBe(rest.accent);
   await page.mouse.move(0, 0);
-  await expect.poll(async () => (await colours()).icon).toBe(rest.text);
-  await link.focus();
   await expect.poll(async () => (await colours()).icon).toBe(rest.signal);
+  await link.focus();
+  await expect.poll(async () => (await colours()).icon).toBe(rest.accent);
 });
 
 test('no university of tübingen logo is shown', async ({ page }) => {
@@ -146,7 +151,7 @@ test('a project shows the logo of its organisation as a link', async ({ page }) 
   }
 });
 
-test('a logo is a silhouette at rest and shows its colours on hover and focus', async ({ page }) => {
+test('a logo shows its own colours at rest and under the pointer', async ({ page }) => {
   test.skip(!mixed, 'no logos in the icons-only variant');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -154,13 +159,12 @@ test('a logo is a silhouette at rest and shows its colours on hover and focus', 
   const image = page.getByTestId('cv-entry').filter({ hasText: 'Max-Planck-Gymnasium' }).locator('img');
   await link.scrollIntoViewIfNeeded();
   const filter = () => image.evaluate((img) => getComputedStyle(img).filter);
-  expect(await filter()).toContain('brightness(0)');
+  expect(await filter()).toBe('none');
   await link.hover();
-  await expect.poll(filter).toBe('grayscale(0) brightness(1) invert(0)');
-  await page.mouse.move(0, 0);
-  await expect.poll(filter).toContain('brightness(0)');
-  await link.focus();
-  await expect.poll(filter).toBe('grayscale(0) brightness(1) invert(0)');
+  expect(await filter()).toBe('none');
+  // A one-colour mark stays in the text ink, so it never disappears on the dark ground.
+  const mono = page.getByTestId('cv-entry').filter({ hasText: 'SinceAI' }).locator('img');
+  expect(await mono.evaluate((img) => getComputedStyle(img).filter)).toContain('brightness(0)');
 });
 
 for (const theme of ['dark', 'light'] as const) {

@@ -30,9 +30,8 @@
 }
 
 /*
- * At rest every mark is a silhouette in the text ink: black on paper, inverted to white in the
- * darkroom. Hover and focus give it back its own colours. All states list the same three
- * filter functions, so the change interpolates instead of jumping.
+ * A logo shows its own colours at all times. Only a one-colour mark is drawn in the text ink
+ * (black on paper, white in the darkroom), as its own black would vanish on the dark ground.
  */
 .logo {
   --logo-invert: 1;
@@ -43,23 +42,14 @@
   height: var(--org-logo-height, 1.375rem);
   max-width: var(--org-logo-max-width, 4.5rem);
   object-fit: contain;
-  opacity: 0.7;
-  filter: grayscale(1) brightness(0) invert(var(--logo-invert));
-  transition:
-    filter 150ms ease-out,
-    opacity 150ms ease-out,
-    background-color 150ms ease-out,
-    box-shadow 150ms ease-out;
 }
 
 :global(:root[data-theme='light']) .logo {
   --logo-invert: 0;
 }
 
-/* A mark on its own ground would fill in to a blank square, so it is only greyed. */
-.logo[data-tone='tile'] {
-  opacity: 0.8;
-  filter: grayscale(1) brightness(1) invert(0);
+.logo[data-tone='mono'] {
+  filter: grayscale(1) brightness(0) invert(var(--logo-invert));
 }
 
 /* The tile is as dark as the darkroom ground, so a hairline marks its edge there. */
@@ -68,37 +58,23 @@
   box-shadow: 0 0 0 1px var(--rule-strong);
 }
 
-.link:hover .logo,
-.link:focus-visible .logo,
-.pair:has(.link:hover, .link:focus-visible) .logo {
-  opacity: 1;
-  filter: grayscale(0) brightness(1) invert(0);
-}
-
-/* A one-colour mark has no colours to return to; it only comes up to full ink. */
-.link:hover .logo[data-tone='mono'],
-.link:focus-visible .logo[data-tone='mono'],
-.pair:has(.link:hover, .link:focus-visible) .logo[data-tone='mono'] {
-  filter: grayscale(1) brightness(0) invert(var(--logo-invert));
-}
-
 /* Dark lines vanish on the darkroom ground, so the coloured mark gets a slip of paper. */
-:global(:root:not([data-theme='light'])) .link:hover .logo[data-chip='true'],
-:global(:root:not([data-theme='light'])) .link:focus-visible .logo[data-chip='true'],
-:global(:root:not([data-theme='light'])) .pair:has(.link:hover, .link:focus-visible) .logo[data-chip='true'] {
+:global(:root:not([data-theme='light'])) .logo[data-chip='true'] {
   background-color: #f5f2ec;
   box-shadow: 0 0 0 3px #f5f2ec;
   border-radius: 2px;
 }
 
-/* A drawn icon, in the ink of the line. It sits a little above the first line's centre, as
-   it is taller than the line, and is pulled back so the line keeps its height. */
+/* A drawn icon, always in the signal colour; hover and focus turn it to the accent. It sits a
+   little above the first line's centre, as it is taller than the line, and is pulled back so
+   the line keeps its height. */
 .icon {
   flex: none;
   display: block;
   width: var(--org-icon-size, 1.5rem);
   height: var(--org-icon-size, 1.5rem);
   margin-block: -0.046875rem;
+  color: var(--signal);
   transition: color 150ms ease-out;
 }
 
@@ -113,7 +89,7 @@
 .link:hover .icon,
 .link:focus-visible .icon,
 .pair:has(.link:hover, .link:focus-visible) .icon {
-  color: var(--signal);
+  color: var(--accent);
 }
 
 /* Marker class for an element that holds a separated mark and name; see `orgPairClass`. */
@@ -122,8 +98,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .link .text,
-  .icon,
-  .logo {
+  .icon {
     transition: none;
   }
 }
