@@ -1,38 +1,159 @@
 export type Box = { left: number; top: number; right: number; bottom: number };
-export type Cell = { cx: number; cy: number; rx: number; ry: number; glow: number };
-
-/** The header is this tall, in CSS px; the cell keeps clear of it. */
-const HEADER = 56;
-/** The cell is a little wider than it is tall. */
-const ASPECT = 1.2;
-/** Below this vertical radius the cell is a speck, and the hero does better without it. */
-const MIN_RADIUS = 60;
 
 /**
- * Places the cell in the upper right of the hero, where the colour field is densest. It
- * sits above the text: as tall as the room between the header and the first line of text
- * that reaches under it allows, never touching a text box grown by `pad`. On a phone it is
- * pushed part of the way off the right edge. Returns null when there is no room for it.
+ * One cell of the field. `depth` is where it lies along the lens axis: the focal plane
+ * travels between 0 and 1, so only a cell at one of those two depths ever comes into focus.
  */
-export function placeCell(width: number, height: number, boxes: Box[]): Cell | null {
-  const glow = Math.min(1, Math.max(0.62, Math.min(width, height) / 860));
-  const pad = 30 * glow;
-  const top = HEADER + 26 * glow;
-  const largest = Math.min(250, Math.min(width, height) * 0.27);
-  const centre = (rx: number) => Math.min(width * 0.8, width - rx * 0.66);
+export type Cell = {
+  cx: number;
+  cy: number;
+  r: number;
+  depth: number;
+  /** 1 on a desktop, smaller on a phone; scales blur, drift and line widths. */
+  scale: number;
+  /** Sets the outline, the place of the nucleus and the drift, so no two cells are alike. */
+  seed: number;
+  /** How much ink the cell carries. */
+  weight: number;
+};
 
-  // Try the lowest floor first: the hero itself, then the top of each text box.
-  const floors = [height * 0.72, ...boxes.map((box) => box.top - pad)].sort((a, b) => b - a);
-  for (const floor of floors) {
-    const ry = Math.min(largest, (floor - top) / 2);
-    if (ry < MIN_RADIUS) break;
-    const rx = ry * ASPECT;
-    const cx = centre(rx);
-    const cy = top + ry;
-    const clear = boxes.every(
-      (box) => box.top - pad >= cy + ry - 0.5 || box.right + pad <= cx - rx || box.left - pad >= cx + rx,
-    );
-    if (clear) return { cx, cy, rx, ry, glow };
-  }
-  return null;
+type Slot = { x: number; y: number; r: number; min: number; depth: number; weight: number };
+
+/** The header is this tall, in CSS px. */
+const HEADER = 56;
+/** Clear air under the header, so nothing sits cramped against it. */
+const HEADER_GAP = 44;
+/** The section marker floats in the lower right corner; the cells end above it. */
+const MARKER = 64;
+/** Below this width the text runs the full width of the hero. */
+const NARROW = 1000;
+const MIN_CELLS = 3;
+
+/** Blur radius of a cell in focus, and what one unit of depth away from the focal plane adds. */
+export const BLUR_MIN = 5.5;
+export const BLUR_PER_DEPTH = 21;
+/** The farthest a cell wanders from its place, in CSS px at full scale. */
+const DRIFT = 9;
+/** The glow of the membrane ends this far outside the blurred edge. */
+export const FRINGE = 8;
+/** The outline of a cell bulges at most this far beyond its radius. */
+export const BULGE = 1.09;
+/** One full pull of the focus, there and back, in seconds. */
+export const FOCUS_PERIOD = 64;
+
+/**
+ * Where the cells would lie if nothing were in the way: `x` and `y` in parts of the hero,
+ * radii in CSS px at full scale. The first and the third are the two the focus moves
+ * between; the others lie well in front of or behind both and stay discs of light.
+ */
+const WIDE: Slot[] = [
+  { x: 0.755, y: 0.27, r: 104, min: 56, depth: 0, weight: 1 },
+  { x: 0.96, y: 0.68, r: 176, min: 80, depth: 1.85, weight: 1 },
+  { x: 0.8, y: 0.8, r: 62, min: 34, depth: 1, weight: 1 },
+  { x: 0.6, y: 0.2, r: 30, min: 16, depth: -0.85, weight: 0.85 },
+  { x: 0.93, y: 0.2, r: 22, min: 12, depth: 1.75, weight: 0.9 },
+  { x: 0.7, y: 0.84, r: 26, min: 14, depth: -0.55, weight: 0.85 },
+];
+
+const TALL: Slot[] = [
+  { x: 0.66, y: 0.21, r: 104, min: 50, depth: 0, weight: 1 },
+  { x: 1.0, y: 0.33, r: 150, min: 60, depth: 1.85, weight: 1 },
+  { x: 0.24, y: 0.27, r: 44, min: 22, depth: 1, weight: 1 },
+  { x: 0.9, y: 0.13, r: 22, min: 12, depth: 1.75, weight: 0.9 },
+  { x: 0.42, y: 0.14, r: 26, min: 14, depth: -0.7, weight: 0.85 },
+];
+
+/** Position of the focal plane at `t` seconds: it rests at 0, travels to 1, rests, and returns. */
+export function focusAt(t: number) {
+  const u = (((t / FOCUS_PERIOD) % 1) + 1) % 1;
+  const there = 1 - Math.abs(2 * u - 1);
+  const x = Math.min(1, Math.max(0, (there - 0.2) / 0.6));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+/** Blur radius of `cell`, in CSS px, with the focal plane at `focus`. */
+export function blurOf(cell: Pick<Cell, 'depth' | 'scale'>, focus: number) {
+  return cell.scale * (BLUR_MIN + BLUR_PER_DEPTH * Math.abs(cell.depth - focus));
+}
+
+/** How far `cell` has wandered from its place at `t` seconds. Every cell keeps its own time. */
+export function driftOf(cell: Pick<Cell, 'seed' | 'scale'>, t: number) {
+  const a = DRIFT * cell.scale * 0.7;
+  const s = cell.seed;
+  return {
+    x: a * Math.sin(t * (0.05 + 0.011 * Math.sin(s * 3.1)) + s * 2.4),
+    y: a * Math.cos(t * (0.041 + 0.009 * Math.cos(s * 1.7)) + s * 4.1),
+  };
+}
+
+/** What a cell needs around its radius at its most blurred: blur, drift and glow. */
+function margin(depth: number, scale: number) {
+  const blur = Math.max(blurOf({ depth, scale }, 0), blurOf({ depth, scale }, 1));
+  return blur + (DRIFT + FRINGE) * scale;
+}
+
+/** The farthest from its centre that `cell` ever leaves a trace. */
+export function reach(cell: Cell) {
+  return cell.r * BULGE + margin(cell.depth, cell.scale);
+}
+
+function distanceToBox(x: number, y: number, box: Box) {
+  const dx = Math.max(box.left - x, 0, x - box.right);
+  const dy = Math.max(box.top - y, 0, y - box.bottom);
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * Lays a small field of cells in the right part of the hero: above the name, beside its end
+ * and below it, and on a phone or a tablet above the text only. Each cell is moved from its
+ * slot and shrunk until, at its most blurred and farthest adrift, it still clears the header
+ * and every text box grown by a little; a cell that would shrink to a speck is left out.
+ * Returns an empty list when fewer than three find room.
+ */
+export function placeCells(width: number, height: number, boxes: Box[]): Cell[] {
+  const scale = Math.min(1, Math.max(0.62, Math.min(width, height) / 860));
+  const narrow = width < NARROW;
+  const pad = 10 * scale;
+  const ceiling = HEADER + HEADER_GAP * scale;
+  const textTop = Math.min(height, ...boxes.map((box) => box.top));
+  const floor = narrow ? Math.max(...boxes.slice(0, 2).map((box) => box.bottom), textTop) : height - MARKER;
+  const leftEdge = narrow ? 0 : width * 0.4;
+  const step = Math.min(width, height) * 0.035;
+  const cells: Cell[] = [];
+
+  (narrow ? TALL : WIDE).forEach((slot, index) => {
+    const around = margin(slot.depth, scale);
+    const wanted = slot.r * scale;
+    let best: { cx: number; cy: number; r: number; score: number } | null = null;
+    for (let i = -5; i <= 5; i += 1) {
+      for (let j = -5; j <= 5; j += 1) {
+        const cx = Math.min(slot.x * width + i * step, width * 1.03);
+        const cy = slot.y * height + j * step;
+        let room = Math.min(cy - ceiling, floor - cy, cx - leftEdge);
+        for (const box of boxes) room = Math.min(room, distanceToBox(cx, cy, box) - pad);
+        let r = (room - around) / BULGE;
+        // Cells may lean on each other, but not lie on top of one another.
+        for (const other of cells) {
+          r = Math.min(r, Math.hypot(cx - other.cx, cy - other.cy) / 0.85 - other.r);
+        }
+        r = Math.min(r, wanted);
+        if (r < slot.min * scale) continue;
+        const score = r - 0.22 * Math.hypot(i, j) * step;
+        if (!best || score > best.score) best = { cx, cy, r, score };
+      }
+    }
+    if (best) {
+      cells.push({
+        cx: best.cx,
+        cy: best.cy,
+        r: best.r,
+        depth: slot.depth,
+        scale,
+        seed: 1.3 + index * 2.37,
+        weight: slot.weight,
+      });
+    }
+  });
+
+  return cells.length >= MIN_CELLS ? cells : [];
 }

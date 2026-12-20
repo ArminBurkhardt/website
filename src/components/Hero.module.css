@@ -43,8 +43,10 @@
   }
 }
 
+/* The kicker and the name are only as wide as their text: the cells measure them. */
 .kicker {
   margin: 0 0 1.25rem;
+  width: fit-content;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -61,6 +63,7 @@
 
 .name {
   margin: 0 0 0 -0.04em;
+  width: fit-content;
   font-family: var(--display);
   font-size: clamp(3.25rem, 10.5vw, 9rem);
   font-weight: 380;

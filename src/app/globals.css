@@ -29,10 +29,9 @@
   /* The same stains carried down the page, where they lie closer to small text. */
   --page-stain-strength: 0.55;
 
-  /* The cell in the hero: lit from within in the darkroom, stained on paper. */
-  --cell-core: #ffe9f1;
+  /* The cells in the hero: lit from within in the darkroom, stained on paper. */
+  --cell-cyto: #c4487a;
   --cell-rim: #f08fb1;
-  --cell-halo: #d9558a;
   --cell-nucleus: #6f6ae6;
   --cell-strength: 0.8;
 
@@ -76,11 +75,10 @@
   --stain-strength: 0.85;
   --stain-grain: 0.04;
   --page-stain-strength: 0.62;
-  --cell-core: #c2416f;
+  --cell-cyto: #e88fae;
   --cell-rim: #d9608a;
-  --cell-halo: #e585a6;
-  --cell-nucleus: #6a64c8;
-  --cell-strength: 0.75;
+  --cell-nucleus: #7b76d2;
+  --cell-strength: 0.8;
 }
 
 *,

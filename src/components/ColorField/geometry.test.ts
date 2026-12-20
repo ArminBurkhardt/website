@@ -1,69 +1,146 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeCell, type Box } from './geometry';
+import {
+  blurOf,
+  driftOf,
+  focusAt,
+  placeCells,
+  reach,
+  BLUR_MIN,
+  BULGE,
+  FOCUS_PERIOD,
+  FRINGE,
+  type Box,
+  type Cell,
+} from './geometry';
 
+// Kicker, name, positioning and scroll hint, as laid out at each size.
 const desktop: Box[] = [
   { left: 164, top: 366, right: 505, bottom: 382 },
-  { left: 158, top: 392, right: 1192, bottom: 512 },
-  { left: 164, top: 570, right: 1040, bottom: 642 },
+  { left: 158, top: 402, right: 1192, bottom: 537 },
+  { left: 164, top: 573, right: 1048, bottom: 645 },
+  { left: 164, top: 822, right: 241, bottom: 844 },
 ];
 const phone: Box[] = [
   { left: 20, top: 340, right: 358, bottom: 356 },
-  { left: 18, top: 368, right: 234, bottom: 470 },
-  { left: 20, top: 492, right: 362, bottom: 606 },
+  { left: 18, top: 376, right: 234, bottom: 473 },
+  { left: 20, top: 497, right: 370, bottom: 608 },
+  { left: 20, top: 766, right: 97, bottom: 788 },
+];
+const tablet: Box[] = [
+  { left: 38, top: 479, right: 377, bottom: 495 },
+  { left: 35, top: 515, right: 614, bottom: 591 },
+  { left: 38, top: 615, right: 718, bottom: 670 },
+  { left: 38, top: 946, right: 115, bottom: 968 },
 ];
 
-function clears(cell: NonNullable<ReturnType<typeof placeCell>>, boxes: Box[]) {
-  // Every corner and edge midpoint of every box lies outside the ellipse.
-  return boxes.every((box) =>
-    [box.left, (box.left + box.right) / 2, box.right].every((x) =>
-      [box.top, box.bottom].every(
-        (y) => ((x - cell.cx) / cell.rx) ** 2 + ((y - cell.cy) / cell.ry) ** 2 > 1,
-      ),
-    ),
-  );
+function distance(x: number, y: number, box: Box) {
+  return Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
 }
 
-test('the cell sits in the upper right, above the name', () => {
-  const cell = placeCell(1440, 900, desktop);
-  assert.ok(cell);
-  assert.ok(cell.cx > 1440 * 0.6);
-  assert.ok(cell.cy + cell.ry < 392);
-  assert.ok(clears(cell, desktop));
+/** At every moment of the drift and the focus pull, no trace of a cell reaches a text box. */
+function clears(cells: Cell[], boxes: Box[]) {
+  for (let t = 0; t < 900; t += 1.7) {
+    const focus = focusAt(t);
+    for (const cell of cells) {
+      const drift = driftOf(cell, t);
+      const extent = cell.r * BULGE + blurOf(cell, focus) + FRINGE * cell.scale;
+      assert.ok(extent <= reach(cell) + 1e-6);
+      for (const box of boxes) {
+        if (distance(cell.cx + drift.x, cell.cy + drift.y, box) < extent) return false;
+      }
+    }
+  }
+  return true;
+}
+
+test('a desktop hero holds six cells of different sizes in its right part', () => {
+  const cells = placeCells(1440, 900, desktop);
+  assert.equal(cells.length, 6);
+  for (const cell of cells) assert.ok(cell.cx - cell.r > 1440 * 0.4);
+  const radii = cells.map((cell) => cell.r).sort((a, b) => a - b);
+  assert.ok(radii[5]! > radii[0]! * 4);
+  assert.ok(clears(cells, desktop));
 });
 
-test('the cell passes beside a short line of text and stops above a wide one', () => {
-  const cell = placeCell(1440, 900, desktop);
-  assert.ok(cell);
-  // The kicker ends left of the cell, so the cell may reach below its top edge.
-  assert.ok(cell.cy + cell.ry > 366 - 34);
+test('nothing sits under the header or on the section marker', () => {
+  for (const [width, height, boxes] of [
+    [1440, 900, desktop],
+    [768, 1024, tablet],
+    [390, 844, phone],
+  ] as const) {
+    for (const cell of placeCells(width, height, boxes)) {
+      assert.ok(cell.cy - reach(cell) >= 56 + 20);
+      assert.ok(cell.cy + reach(cell) <= height - 64);
+    }
+  }
 });
 
-test('on a phone the cell is cropped by the right edge and stays above the text', () => {
-  const cell = placeCell(390, 844, phone);
-  assert.ok(cell);
-  assert.ok(cell.cx + cell.rx > 390);
-  assert.ok(cell.cx - cell.rx > 0);
-  assert.ok(cell.cy + cell.ry < 340);
-  assert.ok(clears(cell, phone));
-  assert.ok(cell.glow < 1);
+test('the cells spread out instead of lying on top of one another', () => {
+  const cells = placeCells(1440, 900, desktop);
+  cells.forEach((a, i) => {
+    for (const b of cells.slice(i + 1)) {
+      assert.ok(Math.hypot(a.cx - b.cx, a.cy - b.cy) >= 0.85 * (a.r + b.r) - 1e-6);
+    }
+  });
+  // They are spread over the height of the hero, above and below the name.
+  assert.ok(cells.some((cell) => cell.cy < 402));
+  assert.ok(cells.some((cell) => cell.cy > 537));
 });
 
-test('a cell that ends exactly on its floor is kept', () => {
-  const tablet: Box[] = [
-    { left: 37, top: 411, right: 703, bottom: 427 },
-    { left: 34, top: 447, right: 703, bottom: 520 },
+test('at most one cell is near focus, and the others never come close', () => {
+  const cells = placeCells(1440, 900, desktop);
+  for (let t = 0; t < FOCUS_PERIOD; t += 0.5) {
+    const focus = focusAt(t);
+    const blurs = cells.map((cell) => blurOf(cell, focus) / cell.scale);
+    assert.ok(blurs.filter((blur) => blur < BLUR_MIN * 2).length <= 1);
+    cells.forEach((cell, index) => {
+      if (cell.depth !== 0 && cell.depth !== 1) assert.ok(blurs[index]! > BLUR_MIN * 2.5);
+    });
+  }
+});
+
+test('the focus rests on one cell, travels to the other and comes back', () => {
+  assert.equal(focusAt(0), 0);
+  assert.equal(focusAt(FOCUS_PERIOD / 2), 1);
+  assert.equal(focusAt(FOCUS_PERIOD), 0);
+  assert.equal(focusAt(4), 0);
+  let last = 0;
+  for (let t = 0; t <= FOCUS_PERIOD / 2; t += 0.25) {
+    const focus = focusAt(t);
+    assert.ok(focus >= last && focus <= 1);
+    // It is a pull, not a cut.
+    assert.ok(focus - last < 0.03);
+    last = focus;
+  }
+});
+
+test('the drift is slow and small', () => {
+  const cell = placeCells(1440, 900, desktop)[0]!;
+  for (let t = 0; t < 600; t += 1) {
+    const a = driftOf(cell, t);
+    const b = driftOf(cell, t + 1);
+    assert.ok(Math.hypot(a.x, a.y) <= 9);
+    assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.6);
+  }
+});
+
+test('on a phone and a tablet the cells stay above and beside the text', () => {
+  for (const [width, height, boxes] of [
+    [390, 844, phone],
+    [768, 1024, tablet],
+  ] as const) {
+    const cells = placeCells(width, height, boxes);
+    assert.ok(cells.length >= 3 && cells.length <= 6);
+    assert.ok(cells.every((cell) => cell.scale <= 1 && cell.cy < boxes[1]!.bottom));
+    assert.ok(clears(cells, boxes));
+  }
+});
+
+test('with no room above the text there are no cells', () => {
+  const squeezed: Box[] = [
+    { left: 42, top: 143, right: 500, bottom: 158 },
+    { left: 39, top: 178, right: 802, bottom: 262 },
   ];
-  for (const width of [725, 740, 768, 1000]) assert.ok(placeCell(width, 900, tablet));
-});
-
-test('with no room above the text there is no cell', () => {
-  const squeezed: Box[] = [{ left: 20, top: 96, right: 800, bottom: 180 }];
-  assert.equal(placeCell(844, 390, squeezed), null);
-});
-
-test('without text the cell is capped, not as tall as the hero', () => {
-  const cell = placeCell(1920, 1080, []);
-  assert.ok(cell);
-  assert.ok(cell.ry <= 250);
+  assert.deepEqual(placeCells(844, 390, squeezed), []);
 });

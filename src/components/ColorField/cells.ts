@@ -1,16 +1,16 @@
-import { placeCell, type Box, type Cell } from './geometry';
-import { FRAGMENT, VERTEX } from './shader';
+import { blurOf, driftOf, focusAt, placeCells, reach, BLUR_MIN, type Box, type Cell } from './geometry';
+import { FRAGMENT, MAX_CELLS, VERTEX } from './shader';
 
-/** Elements the cell has to stay clear of; the hero marks its text with this attribute. */
+/** Elements the cells have to stay clear of; the hero marks its text with this attribute. */
 const AVOID = '[data-cell-avoid]';
-const MAX_DPR = 2;
+/** Nothing in the field is sharp, so it is drawn below the screen's resolution. */
+const MAX_DPR = 1.5;
+const MAX_PIXELS = 1_600_000;
 /** The drift is slow enough that 30 frames a second are indistinguishable from 60. */
 const FRAME_MS = 1000 / 30;
-/** The phase shown as the static frame under reduced motion. */
-const STILL_TIME = 7;
-/** Room around the membrane for its bloom, in CSS px at full glow scale. */
-const BLOOM = { side: 180, top: 130, bottom: 230 };
-const INKS = ['core', 'rim', 'halo', 'nucleus'] as const;
+/** The moment shown as the static frame under reduced motion: the first cell is in focus. */
+const STILL_TIME = 0;
+const INKS = ['cyto', 'rim', 'nucleus'] as const;
 
 export type Motion = 'running' | 'paused' | 'static';
 
@@ -43,14 +43,13 @@ function createProgram(gl: WebGLRenderingContext) {
   return {
     res: uniform('u_res'),
     scale: uniform('u_scale'),
-    centre: uniform('u_c'),
-    radii: uniform('u_r'),
-    glow: uniform('u_g'),
+    size: uniform('u_g'),
     time: uniform('u_t'),
     strength: uniform('u_k'),
-    core: uniform('u_core'),
+    cells: uniform('u_cell'),
+    aux: uniform('u_aux'),
+    cyto: uniform('u_cyto'),
     rim: uniform('u_rim'),
-    halo: uniform('u_halo'),
     nucleus: uniform('u_nucleus'),
   };
 }
@@ -73,11 +72,11 @@ function rgb(hex: string): [number, number, number] {
 }
 
 /**
- * Draws the cell on `canvas`, which it sizes and places inside `hero`. The caller decides
- * when it moves; this only knows how to draw, and holds a single frame when not running.
- * Returns null without WebGL, and the hero then keeps its colour field alone.
+ * Draws the field of cells on `canvas`, which it sizes and places inside `hero`. The caller
+ * decides when it moves; this only knows how to draw, and holds a single frame when not
+ * running. Returns null without WebGL, and the hero then keeps its colour field alone.
  */
-export function mountMembrane(canvas: HTMLCanvasElement, hero: HTMLElement) {
+export function mountCells(canvas: HTMLCanvasElement, hero: HTMLElement) {
   const gl = canvas.getContext('webgl', {
     alpha: true,
     premultipliedAlpha: true,
@@ -90,7 +89,7 @@ export function mountMembrane(canvas: HTMLCanvasElement, hero: HTMLElement) {
   let uniforms = createProgram(gl);
   if (!uniforms) return null;
 
-  let cell: Cell | null = null;
+  let cells: Cell[] = [];
   let origin = { x: 0, y: 0 };
   let scale = 1;
   let frame = 0;
@@ -98,18 +97,30 @@ export function mountMembrane(canvas: HTMLCanvasElement, hero: HTMLElement) {
   let elapsed = 0;
   let lastTick = 0;
   let lastDraw = 0;
+  const placed = new Float32Array(MAX_CELLS * 4);
+  const aux = new Float32Array(MAX_CELLS * 4);
 
   const draw = () => {
-    if (!uniforms || !cell || gl.isContextLost()) return;
+    if (!uniforms || cells.length === 0 || gl.isContextLost()) return;
     const style = getComputedStyle(canvas);
+    const time = motion === 'static' ? STILL_TIME : elapsed;
+    const focus = focusAt(time);
+    placed.fill(0);
+    aux.fill(0);
+    cells.forEach((cell, index) => {
+      const drift = driftOf(cell, time);
+      const blur = blurOf(cell, focus);
+      placed.set([cell.cx + drift.x - origin.x, cell.cy + drift.y - origin.y, cell.r, blur], index * 4);
+      aux.set([cell.seed, cell.weight, (BLUR_MIN * cell.scale) / blur, 0], index * 4);
+    });
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uniforms.res, canvas.width, canvas.height);
     gl.uniform1f(uniforms.scale, scale);
-    gl.uniform2f(uniforms.centre, cell.cx - origin.x, cell.cy - origin.y);
-    gl.uniform2f(uniforms.radii, cell.rx, cell.ry);
-    gl.uniform1f(uniforms.glow, cell.glow);
-    gl.uniform1f(uniforms.time, motion === 'static' ? STILL_TIME : elapsed);
+    gl.uniform1f(uniforms.size, cells[0]!.scale);
+    gl.uniform1f(uniforms.time, time);
     gl.uniform1f(uniforms.strength, Number.parseFloat(style.getPropertyValue('--cell-strength')) || 1);
+    gl.uniform4fv(uniforms.cells, placed);
+    gl.uniform4fv(uniforms.aux, aux);
     for (const ink of INKS) {
       gl.uniform3f(uniforms[ink], ...rgb(style.getPropertyValue(`--cell-${ink}`)));
     }
@@ -124,22 +135,24 @@ export function mountMembrane(canvas: HTMLCanvasElement, hero: HTMLElement) {
     const boxes = Array.from(hero.querySelectorAll<HTMLElement>(AVOID), (node) =>
       boxWithin(node, hero),
     );
-    cell = placeCell(width, height, boxes);
-    canvas.hidden = cell === null;
-    if (!cell) return;
+    cells = placeCells(width, height, boxes);
+    canvas.hidden = cells.length === 0;
+    canvas.dataset.cells = String(cells.length);
+    if (cells.length === 0) return;
 
-    const g = cell.glow;
-    origin = {
-      x: Math.floor(cell.cx - cell.rx - BLOOM.side * g),
-      y: Math.floor(cell.cy - cell.ry - BLOOM.top * g),
-    };
-    const w = Math.ceil(2 * (cell.rx + BLOOM.side * g));
-    const h = Math.ceil(2 * cell.ry + (BLOOM.top + BLOOM.bottom) * g);
-    canvas.style.left = `${origin.x}px`;
-    canvas.style.top = `${origin.y}px`;
+    // The canvas is only as large as the cells and what surrounds them, cut at the hero's edges.
+    const left = Math.max(0, Math.floor(Math.min(...cells.map((cell) => cell.cx - reach(cell)))));
+    const top = Math.max(0, Math.floor(Math.min(...cells.map((cell) => cell.cy - reach(cell)))));
+    const right = Math.min(width, Math.ceil(Math.max(...cells.map((cell) => cell.cx + reach(cell)))));
+    const bottom = Math.min(height, Math.ceil(Math.max(...cells.map((cell) => cell.cy + reach(cell)))));
+    origin = { x: left, y: top };
+    const w = right - left;
+    const h = bottom - top;
+    canvas.style.left = `${left}px`;
+    canvas.style.top = `${top}px`;
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
-    scale = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    scale = Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(MAX_PIXELS / (w * h)));
     const bufferWidth = Math.round(w * scale);
     const bufferHeight = Math.round(h * scale);
     if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) {
@@ -158,7 +171,7 @@ export function mountMembrane(canvas: HTMLCanvasElement, hero: HTMLElement) {
     draw();
   };
 
-  /** Starts or stops the loop; a stopped cell keeps the frame it has. */
+  /** Starts or stops the loop; a stopped field keeps the frame it has. */
   const setMotion = (next: Motion) => {
     motion = next;
     if (next === 'running' && frame === 0) {
@@ -184,7 +197,7 @@ export function mountMembrane(canvas: HTMLCanvasElement, hero: HTMLElement) {
 
   const resize = new ResizeObserver(layout);
   resize.observe(hero);
-  // The inks follow the theme, also while the cell stands still.
+  // The inks follow the theme, also while the field stands still.
   const theme = new MutationObserver(draw);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   canvas.addEventListener('webglcontextlost', onLost);

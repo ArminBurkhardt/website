@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { mountMembrane } from './membrane';
+import { mountCells } from './cells';
 import soft from './soft.module.css';
 import styles from './ColorField.module.css';
 
 const FORMS = ['eosin', 'violet', 'rose', 'indigo', 'blush'] as const;
 
 /**
- * The hero field: a few large, out-of-focus stains drifting behind the hero, and one cell
- * lying in them, drawn as a glowing membrane. The stains are CSS and the cell is a small
- * WebGL canvas. Both move only while the hero is on screen, the tab is visible and motion
+ * The hero field: a few large, out-of-focus stains drifting behind the hero, and a handful
+ * of cells lying in them at different depths, as on a slide under a lens. The stains are CSS
+ * and the cells are one WebGL canvas. Both move only while the hero is on screen, the tab is visible and motion
  * is allowed; `data-state` on the field says which.
  */
 export function ColorField() {
@@ -22,7 +22,7 @@ export function ColorField() {
     const canvas = canvasRef.current;
     const hero = node?.parentElement;
     if (!node || !canvas || !hero) return;
-    const membrane = mountMembrane(canvas, hero);
+    const cells = mountCells(canvas, hero);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let onScreen = true;
 
@@ -30,7 +30,7 @@ export function ColorField() {
       const running = onScreen && !document.hidden;
       const state = reducedMotion.matches ? 'static' : running ? 'running' : 'paused';
       node.dataset.state = state;
-      membrane?.setMotion(state);
+      cells?.setMotion(state);
     };
     const visibility = new IntersectionObserver(([entry]) => {
       onScreen = entry?.isIntersecting ?? true;
@@ -42,7 +42,7 @@ export function ColorField() {
     sync();
 
     return () => {
-      membrane?.destroy();
+      cells?.destroy();
       visibility.disconnect();
       document.removeEventListener('visibilitychange', sync);
       reducedMotion.removeEventListener('change', sync);

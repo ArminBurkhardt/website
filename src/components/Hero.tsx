@@ -24,7 +24,7 @@ export function Hero({ dict }: { dict: Dict }) {
           </p>
         </div>
         <div className={styles.foot} style={{ '--i': 3 } as CSSProperties}>
-          <p className={`mono ${styles.scroll}`} data-hidden={scrolled} aria-hidden={scrolled}>
+          <p className={`mono ${styles.scroll}`} data-cell-avoid data-hidden={scrolled} aria-hidden={scrolled}>
             <span aria-hidden="true" className={styles.scrollLine} />
             {dict.hero.scroll}
           </p>

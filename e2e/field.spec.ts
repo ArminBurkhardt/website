@@ -46,7 +46,7 @@ test('the field stops drifting off-screen and on a hidden tab', async ({ page })
   await expect(form(page)).toHaveCSS('animation-play-state', 'paused');
 });
 
-test('reduced motion shows the field and the cell at rest', async ({ page }) => {
+test('reduced motion shows the field and the cells at rest', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(field(page)).toHaveAttribute('data-state', 'static');
@@ -59,18 +59,83 @@ test('reduced motion shows the field and the cell at rest', async ({ page }) => 
   expect(first.equals(second)).toBe(true);
 });
 
-test('the cell is drawn above the hero text and never over it', async ({ page }) => {
+test('a field of cells lies in the right part of the hero, clear of its text', async ({ page }) => {
   await page.goto('/');
   await expect(cell(page)).toHaveAttribute('data-drawn', 'true');
   await expect(cell(page)).toBeVisible();
+  const count = Number(await cell(page).getAttribute('data-cells'));
+  expect(count).toBeGreaterThanOrEqual(3);
+  expect(count).toBeLessThanOrEqual(6);
+  const width = page.viewportSize()!.width;
   const box = (await cell(page).boundingBox())!;
-  const name = (await page.locator('#hero-name').boundingBox())!;
-  // The canvas carries the bloom as well; the membrane itself ends well inside it.
-  expect(box.y + box.height * 0.6).toBeLessThan(name.y);
-  expect(box.x + box.width / 2).toBeGreaterThan(page.viewportSize()!.width / 2);
+  expect(box.x).toBeGreaterThan(width * 0.4);
+  // Nothing sits cramped under the header.
+  expect(box.y).toBeGreaterThan(80);
+
 });
 
-test('the cell is left out when there is no room above the text', async ({ page }) => {
+test('the cells leave no ink behind the hero text', async ({ page }) => {
+  // Everything stands still, so the text boxes can be compared with and without the cells.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(cell(page)).toHaveAttribute('data-drawn', 'true');
+    await page.waitForTimeout(1600);
+    const texts = await page.locator('[data-cell-avoid]').all();
+    expect(texts.length).toBeGreaterThanOrEqual(3);
+    const withCells = (await page.screenshot()).toString('base64');
+    await cell(page).evaluate((canvas) => (canvas.style.visibility = 'hidden'));
+    const without = (await page.screenshot()).toString('base64');
+    // Blending the canvas shifts the rounding of the whole field by a level or two; ink
+    // would show as far more than that.
+    const worst = await page.evaluate(
+      async ({ shots }) => {
+        const [a, b] = await Promise.all(
+          shots.map(async (shot) => {
+            const image = new Image();
+            image.src = `data:image/png;base64,${shot}`;
+            await image.decode();
+            const surface = document.createElement('canvas');
+            surface.width = image.width;
+            surface.height = image.height;
+            const context = surface.getContext('2d')!;
+            context.drawImage(image, 0, 0);
+            return context;
+          }),
+        );
+        let worst = 0;
+        for (const node of document.querySelectorAll('[data-cell-avoid]')) {
+          const box = node.getBoundingClientRect();
+          const area = [Math.floor(box.x), Math.floor(box.y), Math.ceil(box.width), Math.ceil(box.height)] as const;
+          const one = a!.getImageData(...area).data;
+          const two = b!.getImageData(...area).data;
+          for (let i = 0; i < one.length; i += 1) worst = Math.max(worst, Math.abs(one[i]! - two[i]!));
+        }
+        return worst;
+      },
+      { shots: [withCells, without] },
+    );
+    expect(worst).toBeLessThanOrEqual(3);
+  }
+});
+
+test('the cells drift and the focus pulls, slowly', async ({ page }) => {
+  await page.goto('/');
+  await expect(cell(page)).toHaveAttribute('data-drawn', 'true');
+  await page.waitForTimeout(2000);
+  const before = await cell(page).screenshot();
+  // The focus rests for its first six seconds and then begins to travel.
+  await page.waitForTimeout(10_000);
+  const after = await cell(page).screenshot();
+  expect(before.equals(after)).toBe(false);
+});
+
+test('the cells are left out when there is no room above the text', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/');
   await expect(field(page)).toHaveAttribute('data-state', 'running');

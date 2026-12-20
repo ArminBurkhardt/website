@@ -161,12 +161,22 @@ ground.
 them back under the header and lets them run out before the hero ends. A fine grain in the text
 ink dithers the gradients, which would band otherwise.
 
-In the upper right of that field lies one cell: a membrane with a soft bloom under its lower arc
-and a violet nucleus. On paper it reads as a stained cell, in the darkroom as a lit one; its
-inks are the `--cell-*` tokens. It is a small WebGL canvas, only as large as the cell and its
-bloom, drawn at 30 frames a second with the pixel ratio capped at 2. `geometry.ts` places it
-above the hero text and never over it, pushes it part of the way off the right edge on a phone,
-and leaves it out when there is no room. Without WebGL the hero keeps the forms alone.
+In the right part of that field lies a small microscopy field: three to six cells of different
+sizes at different focal depths, which also read as points in an embedding space. At most one is
+near focus, and even that one stays soft: cytoplasm, a membrane that is a gradient and not a
+line, and a hematoxylin nucleus. The others are out-of-focus discs and rims that run into the
+colour forms. Their inks are the `--cell-*` tokens, and the canvas blends like the forms, so the
+cells stain the paper and glow in the darkroom.
+
+All cells are one WebGL canvas, only as large as the field, drawn at 30 frames a second below
+screen resolution (pixel ratio capped at 1.5, about 1.6 million pixels at most), as nothing in
+it is sharp. `geometry.ts` holds the model: the slots, each cell's depth, the drift and the focus.
+Each cell drifts a few pixels on its own two-minute course, and every 32 seconds the focus pulls
+over about 19 seconds from one cell to another; a cell's blur is its distance from the focal
+plane. `placeCells` moves and shrinks each cell until, at its most blurred and farthest adrift,
+it clears the header, the section marker and every text marked `data-cell-avoid`, so no ink ever
+lies behind the hero text. On a phone and a tablet the cells stay above the text; with no room
+there are none, and without WebGL the hero keeps the forms alone.
 
 **Page.** `Stains.tsx` carries the same stains down the page. Each section sits in a band with
 two to four forms, placed in percent of the band so they keep their place when a row opens.
@@ -175,7 +185,7 @@ faint behind the text column; below the full page width, where the margins go, t
 They do not move. `main` is the ground they blend against, so it
 paints `--bg` itself and neither a band nor its wrapper may become a stacking context.
 
-**Motion and contrast.** Nothing is linked to scrolling. The drift and the cell pause while the
+**Motion and contrast.** Nothing is linked to scrolling. The drift and the cells pause while the
 hero is off screen or the tab is hidden (`data-state` on the field says which), and under
 `prefers-reduced-motion` both stand still. axe cannot judge text over gradients, so
 `e2e/field.spec.ts` measures it: the hero text at three poses of the drift, and every line of

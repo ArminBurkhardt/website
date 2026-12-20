@@ -126,12 +126,14 @@
 }
 
 /*
- * The cell. Its script sizes and places it; it stays invisible until its first frame, so
- * the hero never shows an empty canvas.
+ * The cells. Their script sizes and places the canvas; it stays invisible until its first
+ * frame, so the hero never shows an empty canvas. It blends like the stains: the cells stain
+ * the paper and glow in the darkroom.
  */
 .cell {
   position: absolute;
   opacity: 0;
+  mix-blend-mode: var(--stain-blend);
   transition: opacity 1400ms ease-out;
 }
 
