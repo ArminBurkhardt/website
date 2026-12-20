@@ -71,12 +71,17 @@ grade sits on the education entry as `grade: 1.08` and is formatted per locale (
 
 An entry may carry `orgUrl`, the official website of the organisation named in `org`; the org
 line then becomes a link that opens in a new tab. Give one URL, or `{ de, en }` where the site
-has a page per language. `logo` adds that organisation's logo in front of the name, inside the
-same link:
+has a page per language.
+
+Every entry also names an `icon`, one of the drawn marks in `src/components/OrgIcon.tsx`
+(`src/content/icons.ts` lists them). An icon shows what the entry is about, a degree, a prize
+or a chip, and is nobody's logo. `logo` puts the organisation's own logo in its place, inside
+the same link:
 
 ```ts
 {
   id: 'abitur',
+  icon: 'book',
   orgUrl: 'https://www.mpg-bb.de/',
   logo: 'mpg-boeblingen',   // a key of src/content/logos.ts
   …
@@ -92,9 +97,18 @@ organisation's own site or press kit, and read its logo policy first: the Univer
 and the Studienstiftung do not allow this use, so their entries are text links. Logos always
 render as `<img>`, never as inline SVG.
 
+`ORG_MARKS` in `src/config/site.ts` chooses between the two: `'mixed'` shows a logo where
+an entry has one and the icon elsewhere, `'icons'` shows the drawn icons throughout and no
+third-party logo anywhere on the site.
+
+The icons share one plate style: a 32 unit grid, a single line weight of 1.65 units (about
+1.25px at the 24px they are shown at), round ends and joins and no fills. They draw in
+`currentColor`, so they take the muted ink of the org line and the signal colour while their
+link is hovered or focused. To add one, add its id to `ICON_IDS` and its paths to `ICONS`.
+
 A project can name the organisation behind its occasion with
 `org: { name, url, logo }`; the logo then appears alone at the foot of the open row, with
-`name` as its alt text.
+`name` as its alt text. It is left out under `ORG_MARKS: 'icons'`.
 
 Unit tests check that every link is `https:`, that a logo never comes without a link, that
 each registered file exists, is used and has a SOURCES entry, and that SVGs carry no script or
@@ -127,6 +141,7 @@ so a missing key fails the build, and a test asserts the two key trees match exa
   choice then persists in `localStorage`.
 - `THEME_COLOR` - the browser chrome colour per theme; keep it in step with `--bg` in
   `src/app/globals.css`.
+- `ORG_MARKS` - `'mixed'` or `'icons'`; see "Organisation links and logos" above.
 - `DEFAULT_LOCALE`, `SITE_URL`, and `LINKS` (LinkedIn and GitHub).
 
 ## Design notes

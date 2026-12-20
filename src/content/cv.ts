@@ -10,6 +10,7 @@ export const cv: readonly CvEntry[] = [
     group: `education`,
     grade: 1.08,
     orgUrl: { de: `https://uni-tuebingen.de/`, en: `https://uni-tuebingen.de/en/` },
+    icon: `degree`,
     de: {
       title: `B.Sc. Informatik`,
       org: `Eberhard Karls Universität Tübingen`,
@@ -28,6 +29,7 @@ export const cv: readonly CvEntry[] = [
     group: `education`,
     orgUrl: `https://www.mpg-bb.de/`,
     logo: `mpg-boeblingen`,
+    icon: `book`,
     de: {
       title: `Abitur`,
       org: `Max-Planck-Gymnasium Böblingen`,
@@ -45,6 +47,7 @@ export const cv: readonly CvEntry[] = [
     id: `studienstiftung`,
     group: `awards`,
     orgUrl: { de: `https://www.studienstiftung.de/`, en: `https://www.studienstiftung.de/en` },
+    icon: `laurel`,
     de: {
       title: `Stipendiat der Studienstiftung des deutschen Volkes`,
       org: `Studienstiftung des deutschen Volkes`,
@@ -63,6 +66,7 @@ export const cv: readonly CvEntry[] = [
     group: `awards`,
     orgUrl: `https://sinceai.ai/`,
     logo: `sinceai-mark`,
+    icon: `trophy`,
     de: {
       title: `2. Platz, FORCIT Challenge`,
       org: `SinceAI Hackathon 2026, Finnland`,
@@ -83,6 +87,7 @@ export const cv: readonly CvEntry[] = [
       de: `https://uni-tuebingen.de/studium/rund-ums-studium/studienfinanzierung/deutschlandstipendium/`,
       en: `https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/`,
     },
+    icon: `medal`,
     de: {
       title: `Deutschlandstipendium`,
       org: `Universität Tübingen`,
@@ -99,6 +104,7 @@ export const cv: readonly CvEntry[] = [
   {
     id: `math-award`,
     group: `awards`,
+    icon: `rosette`,
     de: {
       title: `Preis für hervorragende Leistungen im Leistungsfach Mathematik`,
       org: `Abitur`,
@@ -115,6 +121,7 @@ export const cv: readonly CvEntry[] = [
     group: `experience`,
     orgUrl: { de: `https://denkbox.eu/de`, en: `https://denkbox.eu/en` },
     logo: `denkbox`,
+    icon: `server`,
     de: {
       title: `Machine Learning Engineer`,
       org: `DenkBox GmbH, Early-Stage-Startup im Cyber Valley`,
@@ -147,6 +154,7 @@ export const cv: readonly CvEntry[] = [
       de: `https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/interfakultaere-einrichtungen/ibmi/institut/`,
       en: `https://uni-tuebingen.de/en/faculties/faculty-of-science/departments/interfaculty-facilities/ibmi/institute/`,
     },
+    icon: `helix`,
     de: {
       title: `Studentische Hilfskraft`,
       org: `Interfakultäres Institut für Biomedizinische Informatik (IBMI), Universität Tübingen`,
@@ -169,6 +177,7 @@ export const cv: readonly CvEntry[] = [
       de: `https://www.embedded.uni-tuebingen.de/de/`,
       en: `https://www.embedded.uni-tuebingen.de/en/`,
     },
+    icon: `chip`,
     de: {
       title: `Studentische Hilfskraft`,
       org: `Lehrstuhl für Eingebettete Systeme, Universität Tübingen`,
@@ -189,6 +198,7 @@ export const cv: readonly CvEntry[] = [
   {
     id: `math-tutor`,
     group: `experience`,
+    icon: `board`,
     de: {
       title: `Mathematiktutor`,
       org: `Selbstständig`,
@@ -205,6 +215,7 @@ export const cv: readonly CvEntry[] = [
   {
     id: `novatec`,
     group: `experience`,
+    icon: `terminal`,
     de: {
       title: `Praktikant Softwareentwicklung`,
       org: `Novatec Consulting GmbH`,
@@ -225,6 +236,7 @@ export const cv: readonly CvEntry[] = [
     group: `engagement`,
     orgUrl: { de: `https://tuequant.de/`, en: `https://tuequant.de/en` },
     logo: `tuequant`,
+    icon: `candles`,
     de: {
       title: `Mitgründer & Vereinsvorstand`,
       org: `Tübingen Quant Society e.V.`,

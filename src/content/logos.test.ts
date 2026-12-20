@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cv } from './cv.ts';
+import { ICON_IDS } from './icons.ts';
 import { logos } from './logos.ts';
 import { projects } from './projects.ts';
 import { LOCALES, type OrgUrl } from './types.ts';
@@ -71,4 +72,9 @@ test('every logo in the registry is used', () => {
     ...projects.flatMap((project) => (project.org ? [project.org.logo] : [])),
   ]);
   for (const id of Object.keys(logos)) assert.ok(used.has(id), `${id} is unused`);
+});
+
+test('every cv entry has a drawn icon, so the icons-only variant is complete', () => {
+  assert.equal(new Set(ICON_IDS).size, ICON_IDS.length, 'duplicate icon id');
+  for (const entry of cv) assert.ok(ICON_IDS.includes(entry.icon), `${entry.id} icon`);
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, type CSSProperties } from 'react';
+import { ORG_MARKS } from '@/config/site';
 import type { Dict, Locale, Project } from '@/content/types';
 import { OrgLink } from './OrgLink';
 import styles from './ProjectRow.module.css';
@@ -94,7 +95,7 @@ export function ProjectRow({
           ) : (
             <p className={`mono ${styles.note}`}>{note}</p>
           )}
-          {project.org && (
+          {project.org && ORG_MARKS === 'mixed' && (
             <p className={styles.org}>
               <OrgLink
                 url={project.org.url}

@@ -54,18 +54,15 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
                       <div className={styles.main}>
                         <h4 className={styles.title}>{copy.title}</h4>
                         <p className={styles.org}>
-                          {entry.orgUrl ? (
-                            <OrgLink
-                              url={entry.orgUrl}
-                              logo={entry.logo}
-                              locale={locale}
-                              newTab={dict.a11y.newTab}
-                            >
-                              {copy.org}
-                            </OrgLink>
-                          ) : (
-                            copy.org
-                          )}
+                          <OrgLink
+                            url={entry.orgUrl}
+                            logo={entry.logo}
+                            icon={entry.icon}
+                            locale={locale}
+                            newTab={dict.a11y.newTab}
+                          >
+                            {copy.org}
+                          </OrgLink>
                         </p>
                         {copy.detail && <p className={styles.detail}>{copy.detail}</p>}
                         {copy.points && (

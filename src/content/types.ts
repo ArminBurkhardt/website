@@ -1,3 +1,4 @@
+import type { IconId } from './icons';
 import type { LogoId } from './logos';
 
 export type Locale = 'de' | 'en';
@@ -77,6 +78,8 @@ export type CvEntry = {
   orgUrl?: OrgUrl;
   /** Logo shown beside the org line. Needs `orgUrl`, and must be the logo of that organisation. */
   logo?: LogoId;
+  /** Drawn mark for what the entry is about; shown where there is no logo, or instead of it. */
+  icon: IconId;
   de: CvCopy;
   en: CvCopy;
 };
