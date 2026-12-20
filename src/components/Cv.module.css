@@ -67,8 +67,13 @@
   gap: 0.3rem;
 }
 
-/* The organisation's mark, hung under the dates like a specimen label. */
+/* The organisation's mark, hung under the dates like a specimen label. It has room there, so
+   it is drawn larger than in a line of text; phones set it back in line, at text size. */
 .mark {
+  --org-icon-size: 1.875rem;
+  --org-icon-stroke: 1.45;
+  --org-logo-height: 1.75rem;
+  --org-logo-max-width: 5.75rem;
   display: flex;
   justify-content: flex-end;
   margin-top: 0.55rem;
@@ -254,6 +259,10 @@
   }
 
   .mark {
+    --org-icon-size: 1.5rem;
+    --org-icon-stroke: 1.65;
+    --org-logo-height: 1.375rem;
+    --org-logo-max-width: 4.5rem;
     margin-top: 0;
     order: -1;
   }

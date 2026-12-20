@@ -56,8 +56,8 @@ for (const [locale, path, suffix] of PAGES) {
         .toBe(true);
       const box = (await image.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(16);
-      expect(box.height).toBeLessThanOrEqual(28);
-      expect(box.width).toBeLessThanOrEqual(73);
+      expect(box.height).toBeLessThanOrEqual(36);
+      expect(box.width).toBeLessThanOrEqual(93);
     }
   });
 }
@@ -76,8 +76,8 @@ test('every cv entry carries one mark, and the drawn ones are hidden from assist
     await expect(icon).toHaveAttribute('data-icon', entry.icon);
     await expect(icon).toHaveAttribute('aria-hidden', 'true');
     const box = (await icon.boundingBox())!;
-    expect(box.width).toBeCloseTo(24, 0);
-    expect(box.height).toBeCloseTo(24, 0);
+    expect(box.width).toBeCloseTo(30, 0);
+    expect(box.height).toBeCloseTo(30, 0);
   }
 });
 

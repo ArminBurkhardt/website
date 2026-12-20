@@ -40,8 +40,8 @@
   /* Centred on the first line of the name: (1.5 * 0.9375rem - 1.375rem) / 2. */
   margin-top: 0.015625rem;
   width: auto;
-  height: 1.375rem;
-  max-width: 4.5rem;
+  height: var(--org-logo-height, 1.375rem);
+  max-width: var(--org-logo-max-width, 4.5rem);
   object-fit: contain;
   opacity: 0.7;
   filter: grayscale(1) brightness(0) invert(var(--logo-invert));
@@ -96,16 +96,18 @@
 .icon {
   flex: none;
   display: block;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--org-icon-size, 1.5rem);
+  height: var(--org-icon-size, 1.5rem);
   margin-block: -0.046875rem;
   transition: color 150ms ease-out;
 }
 
+/* A larger icon keeps about the same line weight in pixels. */
 .icon svg {
   display: block;
   width: 100%;
   height: 100%;
+  stroke-width: var(--org-icon-stroke, 1.65);
 }
 
 .link:hover .icon,
