@@ -31,18 +31,25 @@ for (const [locale, path, suffix] of PAGES) {
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
       // One link, named by the visible org line plus the note that it leaves the site.
       await expect(link).toHaveAccessibleName(`${entry[locale].org} ${suffix}`);
-      await expect(link.locator('img')).toHaveCount(entry.logo && mixed ? 1 : 0);
-      await expect(link.getByTestId('org-mark')).toHaveCount(1);
+      // The mark hangs under the dates: a second click target to the same site, kept out of
+      // the tab order and the accessibility tree so the org line stays the one link.
+      const markLink = page.getByTestId('cv-entry').nth(cv.indexOf(entry)).getByTestId('org-mark-link');
+      await expect(markLink).toHaveAttribute('href', href(entry.orgUrl!, locale));
+      await expect(markLink).toHaveAttribute('tabindex', '-1');
+      await expect(markLink).toHaveAttribute('aria-hidden', 'true');
+      await expect(markLink.locator('img')).toHaveCount(entry.logo && mixed ? 1 : 0);
+      await expect(markLink.getByTestId('org-mark')).toHaveCount(1);
+      await expect(link.getByTestId('org-mark')).toHaveCount(0);
     }
   });
 
   test(`logos load and stay small on ${path}`, async ({ page }) => {
     await page.goto(path);
-    const images = page.locator('#cv').getByTestId('org-link').locator('img');
+    const images = page.locator('#cv').getByTestId('org-mark-link').locator('img');
     await expect(images).toHaveCount(mixed ? cv.filter((entry) => entry.logo).length : 0);
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded();
-      // The name stands right beside it in the same link, so the image is decorative.
+      // The name stands in the org line beside it, so the image is decorative.
       await expect(image).toHaveAttribute('alt', '');
       await expect
         .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
@@ -79,14 +86,15 @@ test('a drawn icon takes the signal colour on hover and focus of its link', asyn
   await page.goto('/');
   const link = page.locator('#cv').getByTestId('org-link').filter({ hasText: 'Eingebettete Systeme' });
   await link.scrollIntoViewIfNeeded();
+  const entry = page.getByTestId('cv-entry').filter({ hasText: 'Eingebettete Systeme' });
   const colours = () =>
-    link.evaluate((a) => ({
-      icon: getComputedStyle(a.querySelector('svg')!).stroke,
-      text: getComputedStyle(a).color,
+    entry.evaluate((li) => ({
+      icon: getComputedStyle(li.querySelector('[data-testid="org-mark"] svg')!).stroke,
+      text: getComputedStyle(li.querySelector('[data-testid="org-mark-link"]')!).color,
       signal: (() => {
         const probe = document.createElement('i');
         probe.style.color = 'var(--signal)';
-        a.append(probe);
+        li.append(probe);
         const value = getComputedStyle(probe).color;
         probe.remove();
         return value;
@@ -104,7 +112,9 @@ test('a drawn icon takes the signal colour on hover and focus of its link', asyn
 
 test('no university of tübingen logo is shown', async ({ page }) => {
   await page.goto('/');
-  const tuebingen = page.locator('#cv').getByTestId('org-link').filter({ hasText: 'Universität Tübingen' });
+  const tuebingen = page.getByTestId('cv-entry').filter({
+    has: page.getByTestId('org-link').filter({ hasText: 'Universität Tübingen' }),
+  });
   await expect(tuebingen).toHaveCount(4);
   await expect(tuebingen.locator('img')).toHaveCount(0);
 });
@@ -141,7 +151,7 @@ test('a logo is a silhouette at rest and shows its colours on hover and focus', 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const link = page.locator('#cv').getByTestId('org-link').filter({ hasText: 'Max-Planck-Gymnasium' });
-  const image = link.locator('img');
+  const image = page.getByTestId('cv-entry').filter({ hasText: 'Max-Planck-Gymnasium' }).locator('img');
   await link.scrollIntoViewIfNeeded();
   const filter = () => image.evaluate((img) => getComputedStyle(img).filter);
   expect(await filter()).toContain('brightness(0)');

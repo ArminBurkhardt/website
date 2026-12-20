@@ -5,7 +5,7 @@ import type { Dict, Locale } from '@/content/types';
 import { CV_GROUPS } from '@/content/types';
 import { cv } from '@/content/cv';
 import { useReveal } from '@/hooks/useReveal';
-import { OrgLink } from './OrgLink';
+import { OrgLink, orgPairClass } from './OrgLink';
 import { SectionHeading } from './SectionHeading';
 import styles from './Cv.module.css';
 
@@ -45,7 +45,7 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
                   return (
                     <li
                       key={entry.id}
-                      className={styles.entry}
+                      className={`${styles.entry} ${orgPairClass}`}
                       data-testid="cv-entry"
                       // Staggers across the whole section, so later groups arrive after earlier ones.
                       style={{ '--i': cv.indexOf(entry) } as CSSProperties}
@@ -60,6 +60,7 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
                             icon={entry.icon}
                             locale={locale}
                             newTab={dict.a11y.newTab}
+                            part="text"
                           >
                             {copy.org}
                           </OrgLink>
@@ -86,10 +87,24 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
                       </div>
                       {/* After the heading in the DOM so it reads as part of this entry; the grid
                           places it in the first column. */}
-                      <p className={`mono ${styles.meta}`}>
-                        <span className={styles.period}>{copy.period}</span>
-                        {copy.mode && <span>{copy.mode}</span>}
-                      </p>
+                      <div className={styles.meta}>
+                        <p className={`mono ${styles.metaText}`}>
+                          <span className={styles.period}>{copy.period}</span>
+                          {copy.mode && <span>{copy.mode}</span>}
+                        </p>
+                        {/* The mark sits under the dates; the org line beside it stays the
+                            one real link. */}
+                        <span className={styles.mark}>
+                          <OrgLink
+                            url={entry.orgUrl}
+                            logo={entry.logo}
+                            icon={entry.icon}
+                            locale={locale}
+                            newTab={dict.a11y.newTab}
+                            part="mark"
+                          />
+                        </span>
+                      </div>
                     </li>
                   );
                 })}

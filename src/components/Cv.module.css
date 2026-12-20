@@ -59,6 +59,25 @@
   text-align: right;
 }
 
+.metaText {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+/* The organisation's mark, hung under the dates like a specimen label. */
+.mark {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.55rem;
+}
+
+.mark:empty {
+  display: none;
+}
+
 .period {
   white-space: nowrap;
   color: var(--fg);
@@ -226,6 +245,17 @@
     justify-content: flex-start;
     gap: 1rem;
     text-align: left;
+  }
+
+  .metaText {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .mark {
+    margin-top: 0;
+    order: -1;
   }
 
   .main {

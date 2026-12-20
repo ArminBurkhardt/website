@@ -6,6 +6,12 @@ import { OrgIcon } from './OrgIcon';
 import styles from './OrgLink.module.css';
 
 /**
+ * Put on the element that holds both halves when the mark and the name are rendered apart
+ * (`part="mark"` and `part="text"`): hovering or focusing either one lights up the mark.
+ */
+export const orgPairClass = styles.pair;
+
+/**
  * An organisation's name with its mark in front: its logo, or the drawn icon where there is
  * no logo or `ORG_MARKS` is `'icons'`. With a `url`, mark and name are one link to the
  * organisation's website. With `children` the text names the organisation and the mark is
@@ -19,6 +25,7 @@ export function OrgLink({
   locale,
   newTab,
   children,
+  part = 'all',
 }: {
   url?: OrgUrl;
   logo?: LogoId;
@@ -28,12 +35,20 @@ export function OrgLink({
   /** The dictionary's "(opens in a new tab)", appended to the link's accessible name. */
   newTab: string;
   children?: string;
+  /**
+   * `'all'` sets mark and name in one link. `'text'` and `'mark'` render one half each, for
+   * layouts that place them apart: the name stays the one link in the tab order and in the
+   * accessibility tree, the mark is a duplicate click target hidden from both.
+   */
+  part?: 'all' | 'mark' | 'text';
 }) {
   // A logo only ever stands inside the link to its owner's website.
   const image = logo && url && ORG_MARKS === 'mixed' ? logos[logo] : undefined;
+  const showMark = part !== 'text';
+  const showText = part !== 'mark';
   const content = (
     <>
-      {image ? (
+      {!showMark ? null : image ? (
         // A plain <img>: the files are third-party artwork and must never be inlined.
         <img
           className={styles.logo}
@@ -54,16 +69,34 @@ export function OrgLink({
           </span>
         )
       )}
-      {children && <span className={styles.text}>{children}</span>}
+      {showText && children && <span className={styles.text}>{children}</span>}
     </>
   );
 
   if (!url) return <span className={styles.line}>{content}</span>;
 
+  const href = typeof url === 'string' ? url : url[locale];
+
+  if (part === 'mark') {
+    return (
+      <a
+        className={`${styles.line} ${styles.link}`}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        tabIndex={-1}
+        aria-hidden="true"
+        data-testid="org-mark-link"
+      >
+        {content}
+      </a>
+    );
+  }
+
   return (
     <a
       className={`${styles.line} ${styles.link}`}
-      href={typeof url === 'string' ? url : url[locale]}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       // Starts with the visible name, so the label still matches what is on the page.

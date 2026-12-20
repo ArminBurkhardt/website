@@ -69,20 +69,23 @@
 }
 
 .link:hover .logo,
-.link:focus-visible .logo {
+.link:focus-visible .logo,
+.pair:has(.link:hover, .link:focus-visible) .logo {
   opacity: 1;
   filter: grayscale(0) brightness(1) invert(0);
 }
 
 /* A one-colour mark has no colours to return to; it only comes up to full ink. */
 .link:hover .logo[data-tone='mono'],
-.link:focus-visible .logo[data-tone='mono'] {
+.link:focus-visible .logo[data-tone='mono'],
+.pair:has(.link:hover, .link:focus-visible) .logo[data-tone='mono'] {
   filter: grayscale(1) brightness(0) invert(var(--logo-invert));
 }
 
 /* Dark lines vanish on the darkroom ground, so the coloured mark gets a slip of paper. */
 :global(:root:not([data-theme='light'])) .link:hover .logo[data-chip='true'],
-:global(:root:not([data-theme='light'])) .link:focus-visible .logo[data-chip='true'] {
+:global(:root:not([data-theme='light'])) .link:focus-visible .logo[data-chip='true'],
+:global(:root:not([data-theme='light'])) .pair:has(.link:hover, .link:focus-visible) .logo[data-chip='true'] {
   background-color: #f5f2ec;
   box-shadow: 0 0 0 3px #f5f2ec;
   border-radius: 2px;
@@ -106,8 +109,13 @@
 }
 
 .link:hover .icon,
-.link:focus-visible .icon {
+.link:focus-visible .icon,
+.pair:has(.link:hover, .link:focus-visible) .icon {
   color: var(--signal);
+}
+
+/* Marker class for an element that holds a separated mark and name; see `orgPairClass`. */
+.pair {
 }
 
 @media (prefers-reduced-motion: reduce) {
