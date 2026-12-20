@@ -2,39 +2,36 @@ import type { ReactNode } from 'react';
 import type { IconId } from '@/content/icons';
 
 /*
- * One plate style for all marks: a 32 unit grid, a single line weight (1.65 units, about
- * 1.25px at the 24px they are shown at), round ends and joins, no fills. They draw in
+ * One plate style for all marks, after the line engravings of a technical plate: a 32 unit
+ * grid, a single line weight (1.65 units, about 1.25px at the 24px they are shown at), cut
+ * ends, mitred corners and no fills. Each keeps to a few forms that still read at 24px. They draw in
  * `currentColor`, so they take the ink of the line they stand in.
  */
 
 const STAR = 'M0-4 1-1.38 3.8-1.24 1.62.53 2.35 3.24 0 1.7-2.35 3.24-1.62.53-3.8-1.24-1-1.38Z';
-const LEAF = 'M0 0C-1.5-1.3-1.5-3.3 0-4.6 1.5-3.3 1.5-1.3 0 0Z';
+const LEAF = 'M0 0C-1.8-1.6-1.8-4.1 0-5.8 1.8-4.1 1.8-1.6 0 0Z';
 
-/** One branch of the wreath: leaves alternate outside and inside the stem, base to tip. */
+/** One branch of the wreath: a stem with four leaves on its outer side, base to tip. */
 const branch = (
   <>
     <path d="M14.18 26.34A10.5 10.5 0 0 1 10.75 6.91" />
-    <path d={LEAF} transform="translate(10.75 25.09) rotate(-100)" />
-    <path d={LEAF} transform="translate(7.96 22.75)" />
-    <path d={LEAF} transform="translate(6.13 19.59) rotate(-60)" />
-    <path d={LEAF} transform="translate(5.5 16) rotate(40)" />
-    <path d={LEAF} transform="translate(6.13 12.41) rotate(-20)" />
-    <path d={LEAF} transform="translate(7.96 9.25) rotate(80)" />
-    <path d={LEAF} transform="translate(10.75 6.91) rotate(60)" />
+    <path d={LEAF} transform="translate(11.56 25.52) rotate(-110)" />
+    <path d={LEAF} transform="translate(6.91 21.25) rotate(-75)" />
+    <path d={LEAF} transform="translate(5.54 15.08) rotate(-40)" />
+    <path d={LEAF} transform="translate(7.96 9.25) rotate(-5)" />
   </>
 );
 
 const ICONS: Record<IconId, ReactNode> = {
-  // A mortarboard whose tassel ends in the nodes of a small graph.
+  // A mortarboard whose tassel ends in a node and an edge of a graph.
   degree: (
     <>
       <path d="M15 5 27 10.5 15 16 3 10.5Z" />
       <path d="M7.5 12.6V19c0 2.2 3.4 4 7.5 4s7.5-1.8 7.5-4v-6.4" />
-      <path d="M27 10.5v6.4" />
-      <circle cx="27" cy="18.6" r="1.7" />
-      <path d="M25.9 19.9 23.7 23M27.4 20.3 28.3 24.4" />
-      <circle cx="22.8" cy="24.4" r="1.7" />
-      <circle cx="28.7" cy="26.1" r="1.7" />
+      <path d="M27 10.5v6.2" />
+      <circle cx="27" cy="18.7" r="2" />
+      <path d="M25.8 20.3 23.9 23.3" />
+      <circle cx="22.8" cy="25" r="2" />
     </>
   ),
   // An open book with a ribbon.
@@ -52,7 +49,7 @@ const ICONS: Record<IconId, ReactNode> = {
     <>
       {branch}
       <g transform="matrix(-1 0 0 1 32 0)">{branch}</g>
-      <path d={STAR} transform="translate(16 16) scale(0.9)" />
+      <path d={STAR} transform="translate(16 16.5)" />
     </>
   ),
   // A cup with the 2 of the second place.
@@ -76,20 +73,18 @@ const ICONS: Record<IconId, ReactNode> = {
   rosette: (
     <>
       <circle cx="16" cy="12.5" r="8.5" />
-      <circle cx="16" cy="12.5" r="5.6" strokeDasharray="0.1 2.83" />
-      <path d="M18.3 9.8h-4.6l2.7 2.7-2.7 2.7h4.6" />
+      <path d="M19.2 8.7h-6l3.6 3.8-3.6 3.8h6" />
       <path d="M11.2 19.6 9.3 28l3.5-2 2.2 3.2 1-7.6M20.8 19.6l1.9 8.4-3.5-2-2.2 3.2-1-7.6" />
     </>
   ),
-  // Two units of a rack: a spark for the model in one, a lock on the other.
+  // Two units of a rack on one rail, with a spark for the model that runs in it.
   server: (
     <>
-      <rect x="4" y="5" width="24" height="9.5" rx="1.8" />
-      <rect x="4" y="17.5" width="24" height="9.5" rx="1.8" />
+      <rect x="4" y="5" width="24" height="9.5" rx="1.5" />
+      <rect x="4" y="17.5" width="24" height="9.5" rx="1.5" />
       <path d="M8.5 14.5v3M23.5 14.5v3" />
-      <path d="M8 9.75h6.5M8 22.25h6.5" />
-      <path d="M22 6.9c.3 2 .9 2.6 2.9 2.85-2 .25-2.6.85-2.9 2.85-.3-2-.9-2.6-2.9-2.85 2-.25 2.6-.85 2.9-2.85Z" />
-      <path d="M19.7 21.8h4.6v3.1h-4.6ZM20.7 21.8v-1a1.3 1.3 0 0 1 2.6 0v1" />
+      <path d="M8 9.75h7M8 22.25h7M19.5 22.25h4.5" />
+      <path d="M22 6.4c.3 2.3 1 3 3.3 3.35-2.3.35-3 1.05-3.3 3.35-.3-2.3-1-3-3.3-3.35 2.3-.35 3-1.05 3.3-3.35Z" />
     </>
   ),
   // A double helix beside the dashes of a sequence alignment.
@@ -124,7 +119,7 @@ const ICONS: Record<IconId, ReactNode> = {
   terminal: (
     <>
       <rect x="4" y="5.5" width="24" height="21" rx="2" />
-      <path d="M4 11h24M7.5 8.25h.01M10.5 8.25h.01" />
+      <path d="M4 11h24M7 8.25h1.6M10.4 8.25h1.6" />
       <path d="M8.5 15l3.8 3.3-3.8 3.3M15 21.6h6" />
     </>
   ),
@@ -153,8 +148,8 @@ export function OrgIcon({ id, className }: { id: IconId; className?: string }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.65"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
       aria-hidden="true"
       focusable="false"
       data-icon={id}

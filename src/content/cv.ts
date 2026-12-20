@@ -174,8 +174,8 @@ export const cv: readonly CvEntry[] = [
     id: `ti3-assistant`,
     group: `experience`,
     orgUrl: {
-      de: `https://www.embedded.uni-tuebingen.de/de/`,
-      en: `https://www.embedded.uni-tuebingen.de/en/`,
+      de: `https://www.embedded.uni-tuebingen.de/home/`,
+      en: `https://www.embedded.uni-tuebingen.de/en/home/`,
     },
     icon: `chip`,
     de: {

@@ -102,7 +102,7 @@ an entry has one and the icon elsewhere, `'icons'` shows the drawn icons through
 third-party logo anywhere on the site.
 
 The icons share one plate style: a 32 unit grid, a single line weight of 1.65 units (about
-1.25px at the 24px they are shown at), round ends and joins and no fills. They draw in
+1.25px at the 24px they are shown at), cut ends, mitred corners and no fills. They draw in
 `currentColor`, so they take the muted ink of the org line and the signal colour while their
 link is hovered or focused. To add one, add its id to `ICON_IDS` and its paths to `ICONS`.
 

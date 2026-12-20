@@ -62,6 +62,12 @@
   filter: grayscale(1) brightness(1) invert(0);
 }
 
+/* The tile is as dark as the darkroom ground, so a hairline marks its edge there. */
+:global(:root:not([data-theme='light'])) .logo[data-tone='tile'] {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--rule-strong);
+}
+
 .link:hover .logo,
 .link:focus-visible .logo {
   opacity: 1;

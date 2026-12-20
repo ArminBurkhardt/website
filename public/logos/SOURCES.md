@@ -19,3 +19,5 @@ PNGs were cropped to the mark's bounds and scaled down; nothing else was changed
   https://uni-tuebingen.de/einrichtungen/verwaltung/stabsstellen/hochschulkommunikation/corporate-design-1/startseite/
 - **Studienstiftung des deutschen Volkes**: the logo may only be used after approval by the press
   office. https://www.studienstiftung.de/logo
+- **Novatec Consulting GmbH**: novatec-gmbh.de did not load on 2026-12-20 (the server rejects
+  the host name), so the entry has neither a logo nor a link.
