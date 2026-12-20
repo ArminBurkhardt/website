@@ -180,7 +180,7 @@ A stroke of the mouse past a cell drags it along a little, as if the fluid had b
 (`drag.ts`): the stroke gives the cell a push, a damped spring brings it back within about two
 seconds, the membrane is drawn out slightly along the way and the nucleus trails behind. Only
 the movement counts, never the pointer's position. A cell in focus gives up to 14px, the far
-ones less than half of that. It runs in the existing render loop, and touch, pen and reduced
+ones about half of that or less. It runs in the existing render loop, and touch, pen and reduced
 motion are left out.
 
 `placeCells` moves and shrinks each cell until, at its most blurred, farthest adrift and
