@@ -108,7 +108,7 @@ function distanceToBox(x: number, y: number, box: Box) {
  * and below it, and on a phone or a tablet above the text only. Each cell is moved from its
  * slot and shrunk until, at its most blurred and farthest adrift, it still clears the header
  * and every text box grown by a little; a cell that would shrink to a speck is left out.
- * Returns an empty list when fewer than three find room.
+ * Returns an empty list when the first cell or fewer than three find room.
  */
 export function placeCells(width: number, height: number, boxes: Box[]): Cell[] {
   const scale = Math.min(1, Math.max(0.62, Math.min(width, height) / 860));
@@ -155,5 +155,7 @@ export function placeCells(width: number, height: number, boxes: Box[]): Cell[] 
     }
   });
 
-  return cells.length >= MIN_CELLS ? cells : [];
+  // Without its first cell the field is a few specks, and the hero does better without them.
+  const anchored = cells.some((cell) => cell.depth === 0);
+  return anchored && cells.length >= MIN_CELLS ? cells : [];
 }
