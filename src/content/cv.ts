@@ -134,14 +134,14 @@ export const cv: readonly CvEntry[] = [
     de: {
       title: `Studentische Hilfskraft`,
       org: `Interfakultäres Institut für Biomedizinische Informatik (IBMI), Universität Tübingen`,
-      period: `Aug. 2026 - heute`,
+      period: `2026`,
       mode: `Hybrid`,
       detail: `Betreuung von Übungsgruppen und C++-Programmierprojekten als Tutor.`,
     },
     en: {
       title: `Student Teaching Assistant`,
       org: `Institute for Bioinformatics and Medical Informatics (IBMI), University of Tübingen`,
-      period: `Aug 2026 - present`,
+      period: `2026`,
       mode: `Hybrid`,
       detail: `Supervising exercise groups and C++ programming projects as a tutor.`,
     },
