@@ -1,4 +1,15 @@
-import { blurOf, driftOf, focusAt, placeCells, reach, BLUR_MIN, type Box, type Cell } from './geometry';
+import { atRest, isDragged, push, settle, type Drag } from './drag';
+import {
+  blurOf,
+  driftOf,
+  focusAt,
+  placeCells,
+  reach,
+  BLUR_MIN,
+  DRAG_MAX,
+  type Box,
+  type Cell,
+} from './geometry';
 import { FRAGMENT, MAX_CELLS, VERTEX } from './shader';
 
 /** Elements the cells have to stay clear of; the hero marks its text with this attribute. */
@@ -8,9 +19,15 @@ const MAX_DPR = 1.5;
 const MAX_PIXELS = 1_600_000;
 /** The drift is slow enough that 30 frames a second are indistinguishable from 60. */
 const FRAME_MS = 1000 / 30;
-/** The moment shown as the static frame under reduced motion: the first cell is in focus. */
+/** The moment shown as the static frame under reduced motion: the cycle's first cell is in focus. */
 const STILL_TIME = 0;
+/** A dragged cell is drawn out by at most this part of its radius. */
+const STRETCH = 0.03;
+/** The nucleus trails the cell by this part of the drag. */
+const LAG = 0.3;
 const INKS = ['cyto', 'rim', 'nucleus'] as const;
+
+const REST: Drag = atRest();
 
 export type Motion = 'running' | 'paused' | 'static';
 
@@ -48,6 +65,7 @@ function createProgram(gl: WebGLRenderingContext) {
     strength: uniform('u_k'),
     cells: uniform('u_cell'),
     aux: uniform('u_aux'),
+    drag: uniform('u_drag'),
     cyto: uniform('u_cyto'),
     rim: uniform('u_rim'),
     nucleus: uniform('u_nucleus'),
@@ -99,18 +117,39 @@ export function mountCells(canvas: HTMLCanvasElement, hero: HTMLElement) {
   let lastDraw = 0;
   const placed = new Float32Array(MAX_CELLS * 4);
   const aux = new Float32Array(MAX_CELLS * 4);
+  const pulls = new Float32Array(MAX_CELLS * 4);
+  let drags: Drag[] = [];
+  let pointer: { x: number; y: number } | null = null;
+  let heroAt = { x: 0, y: 0 };
 
   const draw = () => {
     if (!uniforms || cells.length === 0 || gl.isContextLost()) return;
     const style = getComputedStyle(canvas);
-    const time = motion === 'static' ? STILL_TIME : elapsed;
+    const still = motion === 'static';
+    const time = still ? STILL_TIME : elapsed;
     const focus = focusAt(time);
     placed.fill(0);
     aux.fill(0);
+    pulls.fill(0);
+    let dragged = false;
     cells.forEach((cell, index) => {
       const drift = driftOf(cell, time);
       const blur = blurOf(cell, focus);
-      placed.set([cell.cx + drift.x - origin.x, cell.cy + drift.y - origin.y, cell.r, blur], index * 4);
+      const drag = (!still && drags[index]) || REST;
+      placed.set(
+        [cell.cx + drift.x + drag.x - origin.x, cell.cy + drift.y + drag.y - origin.y, cell.r, blur],
+        index * 4,
+      );
+      const far = Math.hypot(drag.x, drag.y);
+      if (far > 0.01) {
+        // Twice the angle: a stretch has no front or back.
+        const amount = STRETCH / (cell.give * far);
+        pulls.set(
+          [amount * (drag.x * drag.x - drag.y * drag.y), amount * 2 * drag.x * drag.y, LAG * drag.x, LAG * drag.y],
+          index * 4,
+        );
+        dragged ||= isDragged(drag);
+      }
       aux.set([cell.seed, cell.weight, (BLUR_MIN * cell.scale) / blur, 0], index * 4);
     });
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -121,11 +160,13 @@ export function mountCells(canvas: HTMLCanvasElement, hero: HTMLElement) {
     gl.uniform1f(uniforms.strength, Number.parseFloat(style.getPropertyValue('--cell-strength')) || 1);
     gl.uniform4fv(uniforms.cells, placed);
     gl.uniform4fv(uniforms.aux, aux);
+    gl.uniform4fv(uniforms.drag, pulls);
     for (const ink of INKS) {
       gl.uniform3f(uniforms[ink], ...rgb(style.getPropertyValue(`--cell-${ink}`)));
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     canvas.dataset.drawn = 'true';
+    if (canvas.dataset.dragged !== String(dragged)) canvas.dataset.dragged = String(dragged);
   };
 
   const layout = () => {
@@ -136,6 +177,10 @@ export function mountCells(canvas: HTMLCanvasElement, hero: HTMLElement) {
       boxWithin(node, hero),
     );
     cells = placeCells(width, height, boxes);
+    drags = cells.map(atRest);
+    pointer = null;
+    const frameBox = hero.getBoundingClientRect();
+    heroAt = { x: frameBox.left + window.scrollX, y: frameBox.top + window.scrollY };
     canvas.hidden = cells.length === 0;
     canvas.dataset.cells = String(cells.length);
     if (cells.length === 0) return;
@@ -165,7 +210,9 @@ export function mountCells(canvas: HTMLCanvasElement, hero: HTMLElement) {
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     if (now - lastDraw < FRAME_MS - 2) return;
-    elapsed += Math.min(now - lastTick, 100) / 1000;
+    const dt = Math.min(now - lastTick, 100) / 1000;
+    elapsed += dt;
+    cells.forEach((cell, index) => settle(drags[index]!, dt, cell.give));
     lastTick = now;
     lastDraw = now;
     draw();
@@ -182,7 +229,38 @@ export function mountCells(canvas: HTMLCanvasElement, hero: HTMLElement) {
       cancelAnimationFrame(frame);
       frame = 0;
     }
-    if (next === 'static') draw();
+    if (next !== 'running') pointer = null;
+    if (next === 'static') {
+      drags = cells.map(atRest);
+      draw();
+    }
+  };
+
+  /**
+   * A stroke of the mouse past a cell pushes it along. Only the stroke counts, not where the
+   * pointer is, and nothing is drawn here: the running loop shows it. Touch and pen are left
+   * out, as is everything while the field stands still.
+   */
+  const onPointer = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' || motion !== 'running') {
+      pointer = null;
+      return;
+    }
+    const x = event.pageX - heroAt.x;
+    const y = event.pageY - heroAt.y;
+    if (pointer) {
+      const dx = Math.max(-60, Math.min(60, x - pointer.x));
+      const dy = Math.max(-60, Math.min(60, y - pointer.y));
+      cells.forEach((cell, index) => {
+        const drift = driftOf(cell, elapsed);
+        const distance = Math.hypot(x - cell.cx - drift.x, y - cell.cy - drift.y);
+        push(drags[index]!, dx, dy, distance, cell.r, cell.give, DRAG_MAX * cell.scale);
+      });
+    }
+    pointer = { x, y };
+  };
+  const onLeave = () => {
+    pointer = null;
   };
 
   const onLost = (event: Event) => {
@@ -200,6 +278,8 @@ export function mountCells(canvas: HTMLCanvasElement, hero: HTMLElement) {
   // The inks follow the theme, also while the field stands still.
   const theme = new MutationObserver(draw);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.addEventListener('pointermove', onPointer, { passive: true });
+  document.documentElement.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
   // The text boxes move when the web fonts arrive.
@@ -212,6 +292,8 @@ export function mountCells(canvas: HTMLCanvasElement, hero: HTMLElement) {
       if (frame) cancelAnimationFrame(frame);
       resize.disconnect();
       theme.disconnect();
+      window.removeEventListener('pointermove', onPointer);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
     },

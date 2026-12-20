@@ -161,22 +161,33 @@ ground.
 them back under the header and lets them run out before the hero ends. A fine grain in the text
 ink dithers the gradients, which would band otherwise.
 
-In the right part of that field lies a small microscopy field: three to six cells of different
-sizes at different focal depths, which also read as points in an embedding space. At most one is
-near focus, and even that one stays soft: cytoplasm, a membrane that is a gradient and not a
-line, and a hematoxylin nucleus. The others are out-of-focus discs and rims that run into the
-colour forms. Their inks are the `--cell-*` tokens, and the canvas blends like the forms, so the
-cells stain the paper and glow in the darkroom.
+In that field lies a small microscopy field: cells of different sizes at different focal depths,
+which also read as points in an embedding space. Most lie in the right part of the hero, six on
+a desktop; a few far ones lie in the upper left corner. At most one is near focus, and even that
+one stays soft: cytoplasm, a membrane that is a gradient and not a line, and a hematoxylin
+nucleus. The others are out-of-focus discs and rims that run into the colour forms. Their inks
+are the `--cell-*` tokens, and the canvas blends like the forms, so the cells stain the paper
+and glow in the darkroom.
 
 All cells are one WebGL canvas, only as large as the field, drawn at 30 frames a second below
 screen resolution (pixel ratio capped at 1.5, about 1.6 million pixels at most), as nothing in
 it is sharp. `geometry.ts` holds the model: the slots, each cell's depth, the drift and the focus.
-Each cell drifts a few pixels on its own two-minute course, and every 32 seconds the focus pulls
-over about 19 seconds from one cell to another; a cell's blur is its distance from the focal
-plane. `placeCells` moves and shrinks each cell until, at its most blurred and farthest adrift,
-it clears the header, the section marker and every text marked `data-cell-avoid`, so no ink ever
-lies behind the hero text. On a phone and a tablet the cells stay above the text; with no room
-there are none, and without WebGL the hero keeps the forms alone.
+Each cell drifts a few pixels on its own two-minute course. The focus starts on the smaller,
+lower of two cells and every 32 seconds pulls over about 19 seconds to the other one and back;
+a cell's blur is its distance from the focal plane.
+
+A stroke of the mouse past a cell drags it along a little, as if the fluid had been stirred
+(`drag.ts`): the stroke gives the cell a push, a damped spring brings it back within about two
+seconds, the membrane is drawn out slightly along the way and the nucleus trails behind. Only
+the movement counts, never the pointer's position. A cell in focus gives up to 14px, the far
+ones less than half of that. It runs in the existing render loop, and touch, pen and reduced
+motion are left out.
+
+`placeCells` moves and shrinks each cell until, at its most blurred, farthest adrift and
+dragged as far as it gives, it clears the header, the section marker and every text marked
+`data-cell-avoid`, so no ink ever lies behind the hero text. On a phone and a tablet the cells
+stay above the text; with no room there are none, and without WebGL the hero keeps the forms
+alone.
 
 **Page.** `Stains.tsx` carries the same stains down the page. Each section sits in a band with
 two to four forms, placed in percent of the band so they keep their place when a row opens.

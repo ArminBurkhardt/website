@@ -15,9 +15,20 @@ export type Cell = {
   seed: number;
   /** How much ink the cell carries. */
   weight: number;
+  /** How far the pointer can drag it, in CSS px: the near cells give most. */
+  give: number;
 };
 
-type Slot = { x: number; y: number; r: number; min: number; depth: number; weight: number };
+type Slot = {
+  x: number;
+  y: number;
+  r: number;
+  min: number;
+  depth: number;
+  weight: number;
+  /** The cells of the upper left corner keep to the left, all others to the right. */
+  left?: boolean;
+};
 
 /** The header is this tall, in CSS px. */
 const HEADER = 56;
@@ -37,22 +48,29 @@ const DRIFT = 9;
 /** The glow of the membrane ends this far outside the blurred edge. */
 export const FRINGE = 8;
 /** The outline of a cell bulges at most this far beyond its radius. */
-export const BULGE = 1.09;
+export const BULGE = 1.12;
+/** The farthest the pointer can drag a cell in focus, in CSS px at full scale. */
+export const DRAG_MAX = 14;
 /** One full pull of the focus, there and back, in seconds. */
 export const FOCUS_PERIOD = 64;
 
 /**
  * Where the cells would lie if nothing were in the way: `x` and `y` in parts of the hero,
  * radii in CSS px at full scale. The first and the third are the two the focus moves
- * between; the others lie well in front of or behind both and stay discs of light.
+ * between, and it starts on the third, the smaller and lower one. The others lie well in
+ * front of or behind both and stay discs of light. The last ones lie in the upper left
+ * corner, on plain ground, and all of them are far away.
  */
 const WIDE: Slot[] = [
-  { x: 0.755, y: 0.27, r: 104, min: 56, depth: 0, weight: 1 },
+  { x: 0.755, y: 0.27, r: 104, min: 46, depth: 0, weight: 1 },
   { x: 0.96, y: 0.68, r: 176, min: 80, depth: 1.85, weight: 1 },
-  { x: 0.8, y: 0.8, r: 62, min: 34, depth: 1, weight: 1 },
+  { x: 0.8, y: 0.8, r: 56, min: 34, depth: 1, weight: 1 },
   { x: 0.6, y: 0.2, r: 30, min: 16, depth: -0.85, weight: 0.85 },
   { x: 0.93, y: 0.2, r: 22, min: 12, depth: 1.75, weight: 0.9 },
   { x: 0.7, y: 0.84, r: 26, min: 14, depth: -0.55, weight: 0.85 },
+  { x: 0.0, y: 0.31, r: 96, min: 40, depth: 1.9, weight: 0.8, left: true },
+  { x: 0.2, y: 0.21, r: 40, min: 18, depth: 1.5, weight: 0.8, left: true },
+  { x: 0.36, y: 0.3, r: 22, min: 12, depth: -0.8, weight: 0.8, left: true },
 ];
 
 const TALL: Slot[] = [
@@ -61,14 +79,16 @@ const TALL: Slot[] = [
   { x: 0.5, y: 0.33, r: 44, min: 22, depth: 1, weight: 1 },
   { x: 0.9, y: 0.13, r: 22, min: 12, depth: 1.75, weight: 0.9 },
   { x: 0.42, y: 0.14, r: 26, min: 14, depth: -0.7, weight: 0.85 },
+  { x: 0.02, y: 0.25, r: 64, min: 26, depth: 1.9, weight: 0.8, left: true },
+  { x: 0.2, y: 0.17, r: 20, min: 11, depth: -0.8, weight: 0.8, left: true },
 ];
 
-/** Position of the focal plane at `t` seconds: it rests at 0, travels to 1, rests, and returns. */
+/** Position of the focal plane at `t` seconds: it rests at 1, travels to 0, rests, and returns. */
 export function focusAt(t: number) {
   const u = (((t / FOCUS_PERIOD) % 1) + 1) % 1;
   const there = 1 - Math.abs(2 * u - 1);
   const x = Math.min(1, Math.max(0, (there - 0.2) / 0.6));
-  return x * x * x * (x * (x * 6 - 15) + 10);
+  return 1 - x * x * x * (x * (x * 6 - 15) + 10);
 }
 
 /** Blur radius of `cell`, in CSS px, with the focal plane at `focus`. */
@@ -86,10 +106,16 @@ export function driftOf(cell: Pick<Cell, 'seed' | 'scale'>, t: number) {
   };
 }
 
-/** What a cell needs around its radius at its most blurred: blur, drift and glow. */
+/** How far the pointer can drag a cell at `depth`: the farther from both focal planes, the less. */
+function giveOf(depth: number, scale: number) {
+  const away = Math.max(0, -depth, depth - 1);
+  return (DRAG_MAX * scale) / (1 + 1.4 * away);
+}
+
+/** What a cell needs around its radius at its most blurred: blur, drift, drag and glow. */
 function margin(depth: number, scale: number) {
   const blur = Math.max(blurOf({ depth, scale }, 0), blurOf({ depth, scale }, 1));
-  return blur + (DRIFT + FRINGE) * scale;
+  return blur + (DRIFT + FRINGE) * scale + giveOf(depth, scale);
 }
 
 /** The farthest from its centre that `cell` ever leaves a trace. */
@@ -105,8 +131,9 @@ function distanceToBox(x: number, y: number, box: Box) {
 
 /**
  * Lays a small field of cells in the right part of the hero: above the name, beside its end
- * and below it, and on a phone or a tablet above the text only. Each cell is moved from its
- * slot and shrunk until, at its most blurred and farthest adrift, it still clears the header
+ * and below it, and on a phone or a tablet above the text only. A few far ones lie in the
+ * upper left corner. Each cell is moved from its slot and shrunk until, at its most blurred,
+ * farthest adrift and dragged as far as it gives, it still clears the header
  * and every text box grown by a little; a cell that would shrink to a speck is left out.
  * Returns an empty list when the first cell or fewer than three find room.
  */
@@ -118,6 +145,7 @@ export function placeCells(width: number, height: number, boxes: Box[]): Cell[] 
   const textTop = Math.min(height, ...boxes.map((box) => box.top));
   const floor = narrow ? Math.max(...boxes.slice(0, 2).map((box) => box.bottom), textTop) : height - MARKER;
   const leftEdge = narrow ? 0 : width * 0.4;
+  const rightEdge = narrow ? width * 0.5 : width * 0.46;
   const step = Math.min(width, height) * 0.035;
   const cells: Cell[] = [];
 
@@ -127,9 +155,11 @@ export function placeCells(width: number, height: number, boxes: Box[]): Cell[] 
     let best: { cx: number; cy: number; r: number; score: number } | null = null;
     for (let i = -5; i <= 5; i += 1) {
       for (let j = -5; j <= 5; j += 1) {
-        const cx = Math.min(slot.x * width + i * step, width * 1.03);
+        const cx = Math.max(Math.min(slot.x * width + i * step, width * 1.03), width * -0.03);
         const cy = slot.y * height + j * step;
-        let room = Math.min(cy - ceiling, floor - cy, cx - leftEdge);
+        const side = slot.left ? rightEdge - cx : cx - leftEdge;
+        // The air under the header is for looks only, so a dragged cell may enter it.
+        let room = Math.min(cy - ceiling + giveOf(slot.depth, scale), floor - cy, side);
         for (const box of boxes) room = Math.min(room, distanceToBox(cx, cy, box) - pad);
         let r = (room - around) / BULGE;
         // Cells may lean on each other, but not lie on top of one another.
@@ -151,6 +181,7 @@ export function placeCells(width: number, height: number, boxes: Box[]): Cell[] 
         scale,
         seed: 1.3 + index * 2.37,
         weight: slot.weight,
+        give: giveOf(slot.depth, scale),
       });
     }
   });

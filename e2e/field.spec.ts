@@ -59,19 +59,71 @@ test('reduced motion shows the field and the cells at rest', async ({ page }) =>
   expect(first.equals(second)).toBe(true);
 });
 
-test('a field of cells lies in the right part of the hero, clear of its text', async ({ page }) => {
+test('a field of cells lies in the hero, most of it on the right and some in the upper left', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(cell(page)).toHaveAttribute('data-drawn', 'true');
   await expect(cell(page)).toBeVisible();
-  const count = Number(await cell(page).getAttribute('data-cells'));
-  expect(count).toBeGreaterThanOrEqual(3);
-  expect(count).toBeLessThanOrEqual(6);
-  const width = page.viewportSize()!.width;
+  await expect(cell(page)).toHaveAttribute('data-cells', '9');
   const box = (await cell(page).boundingBox())!;
-  expect(box.x).toBeGreaterThan(width * 0.4);
+  // The canvas reaches from the cells in the left corner to those on the right edge.
+  expect(box.x).toBeLessThan(200);
+  expect(box.x + box.width).toBeGreaterThan(1300);
   // Nothing sits cramped under the header.
-  expect(box.y).toBeGreaterThan(80);
+  expect(box.y).toBeGreaterThan(70);
+});
 
+/** Strokes the mouse back and forth across the large cell above the name. */
+async function strokeCell(page: Page) {
+  await page.mouse.move(980, 190);
+  for (let pass = 0; pass < 3; pass += 1) {
+    await page.mouse.move(1180, 290, { steps: 8 });
+    await page.mouse.move(1000, 200, { steps: 8 });
+  }
+}
+
+test('a stroke of the mouse drags a cell along, and it settles again', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(cell(page)).toHaveAttribute('data-dragged', 'false');
+  await strokeCell(page);
+  await expect(cell(page)).toHaveAttribute('data-dragged', 'true');
+  // Left alone, the cell eases back onto its drift path.
+  await expect(cell(page)).toHaveAttribute('data-dragged', 'false', { timeout: 8000 });
+});
+
+test('a resting pointer, touch and reduced motion drag nothing', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(cell(page)).toHaveAttribute('data-dragged', 'false');
+  // The pointer lies on the cell without moving: its place alone does nothing.
+  await page.mouse.move(1087, 243);
+  await page.waitForTimeout(600);
+  await expect(cell(page)).toHaveAttribute('data-dragged', 'false');
+
+  // A finger moving across the cell is not a mouse.
+  await page.evaluate(() => {
+    for (let i = 0; i <= 16; i += 1) {
+      window.dispatchEvent(
+        new PointerEvent('pointermove', {
+          pointerType: 'touch',
+          clientX: 1000 + i * 12,
+          clientY: 200 + i * 6,
+          bubbles: true,
+        }),
+      );
+    }
+  });
+  await page.waitForTimeout(400);
+  await expect(cell(page)).toHaveAttribute('data-dragged', 'false');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(field(page)).toHaveAttribute('data-state', 'static');
+  await strokeCell(page);
+  await page.waitForTimeout(400);
+  await expect(cell(page)).toHaveAttribute('data-dragged', 'false');
 });
 
 test('the cells leave no ink behind the hero text', async ({ page }) => {

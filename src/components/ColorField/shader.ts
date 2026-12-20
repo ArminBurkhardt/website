@@ -6,7 +6,7 @@ import { BULGE, FRINGE } from './geometry';
  * the focal plane spreads into a disc of light and a near one gathers into a soft cell.
  * The output is premultiplied colour over nothing; the canvas blends like the stains do.
  */
-export const MAX_CELLS = 6;
+export const MAX_CELLS = 10;
 
 export const VERTEX = `
 attribute vec2 a_pos;
@@ -25,6 +25,7 @@ uniform float u_t;         // seconds
 uniform float u_k;         // overall strength
 uniform vec4 u_cell[${MAX_CELLS}];    // centre x, y, radius, blur; CSS px from the canvas's top left
 uniform vec4 u_aux[${MAX_CELLS}];     // seed, weight, sharpness (1 in focus), unused
+uniform vec4 u_drag[${MAX_CELLS}];    // stretch along the drag (cos, sin of twice its angle, scaled), lag of the nucleus
 uniform vec3 u_cyto;
 uniform vec3 u_rim;
 uniform vec3 u_nucleus;
@@ -56,6 +57,7 @@ void main() {
   for (int i = 0; i < ${MAX_CELLS}; i++) {
     vec4 cell = u_cell[i];
     vec4 aux = u_aux[i];
+    vec4 drag = u_drag[i];
     float r = cell.z;
     float b = cell.w;
     float fringe = ${FRINGE.toFixed(1)} * g;
@@ -71,7 +73,9 @@ void main() {
     float outline = 1.0
       + 0.05 * sin(2.0 * ang + seed + t * 0.031)
       + 0.026 * sin(3.0 * ang - seed * 1.7 - t * 0.024)
-      + 0.012 * sin(5.0 * ang + seed * 2.9 + t * 0.02);
+      + 0.012 * sin(5.0 * ang + seed * 2.9 + t * 0.02)
+      // A dragged cell is drawn out a little along the way it is going.
+      + (drag.x * (p.x * p.x - p.y * p.y) + drag.y * 2.0 * p.x * p.y) / max(dot(p, p), 1e-3);
     float d = length(p) - r * outline;   // signed distance to the membrane, CSS px
 
     // Cytoplasm: a soft-edged body, a little denser towards the membrane.
@@ -91,7 +95,8 @@ void main() {
 
     // Nucleus: a hematoxylin body off centre, with a trace of chromatin when it is near.
     float turn = seed * 2.3 + t * 0.013;
-    vec2 q = p - r * 0.2 * vec2(cos(turn), sin(turn));
+    // The nucleus is heavier than the cell around it and trails behind when the cell is dragged.
+    vec2 q = p - r * 0.2 * vec2(cos(turn), sin(turn)) + drag.zw;
     float rn = r * (0.37 + 0.05 * sin(seed * 5.0));
     float stretch = 1.0 + 0.14 * sin(seed * 3.0);
     float dn = length(q * vec2(stretch, 1.0 / stretch)) - rn;
