@@ -70,10 +70,10 @@
 /* The organisation's mark, hung under the dates like a specimen label. It has room there, so
    it is drawn larger than in a line of text; phones set it back in line, at text size. */
 .mark {
-  --org-icon-size: 1.875rem;
-  --org-icon-stroke: 1.45;
-  --org-logo-height: 1.75rem;
-  --org-logo-max-width: 5.75rem;
+  --org-icon-size: 2.25rem;
+  --org-icon-stroke: 1.25;
+  --org-logo-height: 2.125rem;
+  --org-logo-max-width: 7rem;
   display: flex;
   justify-content: flex-end;
   margin-top: 0.55rem;
