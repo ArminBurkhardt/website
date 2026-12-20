@@ -240,6 +240,12 @@
   line-height: 1.7;
 }
 
+/* The organisation behind the occasion, as its logo alone. */
+.org {
+  margin: 0;
+  line-height: 0;
+}
+
 /* Below a desktop width the readout drops under the tagline, so the title keeps its room. */
 @media (max-width: 900px) {
   .trigger {

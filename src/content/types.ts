@@ -1,3 +1,5 @@
+import type { LogoId } from './logos';
+
 export type Locale = 'de' | 'en';
 export const LOCALES: readonly Locale[] = ['de', 'en'];
 
@@ -5,6 +7,20 @@ export type Domain = 'quant' | 'ml' | 'law' | 'access';
 export const DOMAINS: readonly Domain[] = ['quant', 'ml', 'law', 'access'];
 
 export type Status = 'live' | 'wip';
+
+export type LogoTone = 'colour' | 'mono' | 'tile';
+
+/** A file in `public/logos` with its pixel size; see `logos.ts` for `tone` and `chip`. */
+export type Logo = {
+  file: string;
+  width: number;
+  height: number;
+  tone: LogoTone;
+  chip?: boolean;
+};
+
+/** An official website: one URL, or one per locale where the site has both languages. */
+export type OrgUrl = string | Record<Locale, string>;
 
 export type ProjectCopy = {
   title: string;
@@ -27,6 +43,8 @@ export type Project = {
   domain: Domain;
   status: Status;
   links: ProjectLinks;
+  /** The organisation behind the project's occasion; its logo links to its website. */
+  org?: { name: string; url: OrgUrl; logo: LogoId };
   de: ProjectCopy;
   en: ProjectCopy;
 };
@@ -55,6 +73,10 @@ export type CvEntry = {
   group: CvGroup;
   /** Current grade on the German scale (1.0 is best), formatted per locale. */
   grade?: number;
+  /** Official website of the organisation in `org`; turns the org line into a link. */
+  orgUrl?: OrgUrl;
+  /** Logo shown beside the org line. Needs `orgUrl`, and must be the logo of that organisation. */
+  logo?: LogoId;
   de: CvCopy;
   en: CvCopy;
 };
@@ -66,6 +88,8 @@ export type Dict = {
     themeToLight: string;
     themeToDark: string;
     localeSwitch: string;
+    /** Read after the name of a link that leaves the site, e.g. `(opens in a new tab)`. */
+    newTab: string;
   };
   notFound: { metaTitle: string; heading: string; body: string; home: string };
   hero: {

@@ -11,6 +11,7 @@ const de: Dict = {
     themeToLight: 'Zur hellen Ansicht wechseln',
     themeToDark: 'Zur dunklen Ansicht wechseln',
     localeSwitch: 'Switch to English',
+    newTab: '(öffnet in neuem Tab)',
   },
   notFound: {
     metaTitle: 'Seite nicht gefunden · Armin Burkhardt',
@@ -116,6 +117,7 @@ const en: Dict = {
     themeToLight: 'Switch to light appearance',
     themeToDark: 'Switch to dark appearance',
     localeSwitch: 'Auf Deutsch wechseln',
+    newTab: '(opens in a new tab)',
   },
   notFound: {
     metaTitle: 'Page not found · Armin Burkhardt',

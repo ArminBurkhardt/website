@@ -5,6 +5,7 @@ import type { Dict, Locale } from '@/content/types';
 import { CV_GROUPS } from '@/content/types';
 import { cv } from '@/content/cv';
 import { useReveal } from '@/hooks/useReveal';
+import { OrgLink } from './OrgLink';
 import { SectionHeading } from './SectionHeading';
 import styles from './Cv.module.css';
 
@@ -52,7 +53,20 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
                       <span className={styles.rail} aria-hidden="true" />
                       <div className={styles.main}>
                         <h4 className={styles.title}>{copy.title}</h4>
-                        <p className={styles.org}>{copy.org}</p>
+                        <p className={styles.org}>
+                          {entry.orgUrl ? (
+                            <OrgLink
+                              url={entry.orgUrl}
+                              logo={entry.logo}
+                              locale={locale}
+                              newTab={dict.a11y.newTab}
+                            >
+                              {copy.org}
+                            </OrgLink>
+                          ) : (
+                            copy.org
+                          )}
+                        </p>
                         {copy.detail && <p className={styles.detail}>{copy.detail}</p>}
                         {copy.points && (
                           <ul className={styles.points}>

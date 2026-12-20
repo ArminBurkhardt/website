@@ -12,6 +12,7 @@ export const projects: readonly Project[] = [
     domain: `ml`,
     status: `live`,
     links: { repo: null, site: null },
+    org: { name: `Since AI`, url: `https://sinceai.ai/`, logo: `sinceai` },
     de: {
       title: `Pit Twin`,
       tagline: `Ein Sprengplaner für den Tagebau, der in der FORCIT Challenge beim SinceAI Hackathon 2026 den 2. Platz belegte.`,

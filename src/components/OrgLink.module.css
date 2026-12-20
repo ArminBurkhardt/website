@@ -1,0 +1,93 @@
+/* Logo and name as one link. The logo keeps a fixed height and a capped width, so square
+   marks and wide wordmarks take up about the same room. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.text {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--rule-strong);
+  transition:
+    text-underline-offset var(--dur-fast) ease-out,
+    text-decoration-color var(--dur-fast) ease-out;
+}
+
+.link:hover .text,
+.link:focus-visible .text {
+  text-underline-offset: 0.34em;
+  text-decoration-color: currentColor;
+}
+
+/*
+ * At rest every mark is a silhouette in the text ink: black on paper, inverted to white in the
+ * darkroom. Hover and focus give it back its own colours. All states list the same three
+ * filter functions, so the change interpolates instead of jumping.
+ */
+.logo {
+  --logo-invert: 1;
+  flex: none;
+  width: auto;
+  height: 1.375rem;
+  max-width: 4.5rem;
+  object-fit: contain;
+  opacity: 0.7;
+  filter: grayscale(1) brightness(0) invert(var(--logo-invert));
+  transition:
+    filter 150ms ease-out,
+    opacity 150ms ease-out,
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+:global(:root[data-theme='light']) .logo {
+  --logo-invert: 0;
+}
+
+/* A mark on its own ground would fill in to a blank square, so it is only greyed. */
+.logo[data-tone='tile'] {
+  opacity: 0.8;
+  filter: grayscale(1) brightness(1) invert(0);
+}
+
+.link:hover .logo,
+.link:focus-visible .logo {
+  opacity: 1;
+  filter: grayscale(0) brightness(1) invert(0);
+}
+
+/* A one-colour mark has no colours to return to; it only comes up to full ink. */
+.link:hover .logo[data-tone='mono'],
+.link:focus-visible .logo[data-tone='mono'] {
+  filter: grayscale(1) brightness(0) invert(var(--logo-invert));
+}
+
+/* Dark lines vanish on the darkroom ground, so the coloured mark gets a slip of paper. */
+:global(:root:not([data-theme='light'])) .link:hover .logo[data-chip='true'],
+:global(:root:not([data-theme='light'])) .link:focus-visible .logo[data-chip='true'] {
+  background-color: #f5f2ec;
+  box-shadow: 0 0 0 3px #f5f2ec;
+  border-radius: 2px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text,
+  .logo {
+    transition: none;
+  }
+}

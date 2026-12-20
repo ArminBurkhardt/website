@@ -26,8 +26,8 @@ npm run e2e
 ```
 
 The e2e suite covers both locales, both themes, the project accordion, the skills section, the
-fact grid at four viewport widths, the colour field, metadata routes, and an axe accessibility
-audit.
+fact grid at four viewport widths, the organisation links and logos, the colour field,
+metadata routes, and an axe accessibility audit.
 
 ## Editing content
 
@@ -66,6 +66,39 @@ Each entry names its `group` and carries `de`/`en` copy (`title`, `org`, `period
 count in both locales). List entries in group order, newest first within a group. The current
 grade sits on the education entry as `grade: 1.08` and is formatted per locale (`1,08` /
 `1.08`); update it there when it changes.
+
+### Organisation links and logos
+
+An entry may carry `orgUrl`, the official website of the organisation named in `org`; the org
+line then becomes a link that opens in a new tab. Give one URL, or `{ de, en }` where the site
+has a page per language. `logo` adds that organisation's logo in front of the name, inside the
+same link:
+
+```ts
+{
+  id: 'abitur',
+  orgUrl: 'https://www.mpg-bb.de/',
+  logo: 'mpg-boeblingen',   // a key of src/content/logos.ts
+  …
+}
+```
+
+To add a logo, put the file in `public/logos`, list its source in `public/logos/SOURCES.md`
+and register it in `src/content/logos.ts` with its pixel size and a `tone`: `colour` (an ink
+silhouette that shows its colours on hover and focus), `mono` (a one-colour mark that stays in
+the text ink) or `tile` (a mark on its own ground, greyed at rest). `chip: true` lays a paper
+ground behind a mark whose dark lines would vanish in the darkroom. Take logos only from the
+organisation's own site or press kit, and read its logo policy first: the University of Tübingen
+and the Studienstiftung do not allow this use, so their entries are text links. Logos always
+render as `<img>`, never as inline SVG.
+
+A project can name the organisation behind its occasion with
+`org: { name, url, logo }`; the logo then appears alone at the foot of the open row, with
+`name` as its alt text.
+
+Unit tests check that every link is `https:`, that a logo never comes without a link, that
+each registered file exists, is used and has a SOURCES entry, and that SVGs carry no script or
+external reference.
 
 ### Skills
 

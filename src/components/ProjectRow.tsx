@@ -2,6 +2,7 @@
 
 import { useId, type CSSProperties } from 'react';
 import type { Dict, Locale, Project } from '@/content/types';
+import { OrgLink } from './OrgLink';
 import styles from './ProjectRow.module.css';
 
 export function ProjectRow({
@@ -92,6 +93,17 @@ export function ProjectRow({
             </p>
           ) : (
             <p className={`mono ${styles.note}`}>{note}</p>
+          )}
+          {project.org && (
+            <p className={styles.org}>
+              <OrgLink
+                url={project.org.url}
+                logo={project.org.logo}
+                name={project.org.name}
+                locale={locale}
+                newTab={dict.a11y.newTab}
+              />
+            </p>
           )}
         </div>
       </div>
