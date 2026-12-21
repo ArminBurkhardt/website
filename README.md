@@ -42,12 +42,14 @@ All copy lives in `src/content`. Nothing needs touching in components.
   id: 'my-project',
   year: '2026',
   domain: 'ml',              // quant | ml | law - shown in the row readout
-  status: 'wip',             // live | wip
+  status: 'wip',             // live | wip | prototype
   links: { repo: null, site: null },
   de: { title, tagline, body, stack: ['…'], pendingNote: '…' },
   en: { title, tagline, body, stack: ['…'], pendingNote: '…' },
 }
 ```
+
+The `prototype` status marks a finished prototype that is not running anywhere, such as a hackathon project.
 
 **`links.repo: null` renders a "releasing soon" note instead of a link.** Paste a repository
 URL there and it becomes a real link - nothing else changes. The same applies to
@@ -217,6 +219,8 @@ nucleus. The others are out-of-focus discs and rims that run into the colour for
 are the `--cell-*` tokens, and the canvas blends like the forms, so the cells stain the paper
 and glow in the darkroom.
 
+A cell close to focus shows what is inside it: a double membrane, vesicles, mitochondria, the folds around the nucleus and a nucleolus. These details fade in with the focus, while cells out of focus stay plain discs.
+
 All cells are one WebGL canvas, only as large as the field, drawn at 30 frames a second below
 screen resolution (pixel ratio capped at 1.5, about 1.6 million pixels at most), as nothing in
 it is sharp. `geometry.ts` holds the model: the slots, each cell's depth, the drift and the focus.
@@ -241,7 +245,7 @@ alone.
 two to four forms, placed in percent of the band so they keep their place when a row opens.
 Their centres lie at or beyond the side edges, so the colour gathers in the margins and stays
 faint behind the text column; below the full page width, where the margins go, they are weaker.
-They do not move. `main` is the ground they blend against, so it
+They do not move. The page stains carry the hero's grain at 70% of its strength; otherwise, the wide pale gradients would show rings at 8 bits. `main` is the ground they blend against, so it
 paints `--bg` itself and neither a band nor its wrapper may become a stacking context.
 
 **Motion and contrast.** Nothing is linked to scrolling. The drift and the cells pause while the

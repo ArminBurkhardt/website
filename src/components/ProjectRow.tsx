@@ -25,6 +25,11 @@ export function ProjectRow({
   const copy = project[locale];
   const hasLinks = project.links.repo !== null || project.links.site !== null;
   const note = copy.pendingNote ?? dict.projects.defaultPendingNote;
+  const status = {
+    live: dict.projects.statusLive,
+    wip: dict.projects.statusWip,
+    prototype: dict.projects.statusPrototype,
+  }[project.status];
 
   return (
     <li
@@ -51,7 +56,7 @@ export function ProjectRow({
           <span className={styles.domain}>{dict.domains[project.domain]}</span>
           <span>{project.year}</span>
           <span data-status={project.status} className={styles.status}>
-            {project.status === 'wip' ? dict.projects.statusWip : dict.projects.statusLive}
+            {status}
           </span>
         </span>
         <span className={styles.sign} aria-hidden="true" />

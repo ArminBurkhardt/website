@@ -41,7 +41,7 @@ const NARROW = 1000;
 const MIN_CELLS = 3;
 
 /** Blur radius of a cell in focus, and what one unit of depth away from the focal plane adds. */
-export const BLUR_MIN = 5.5;
+export const BLUR_MIN = 2.6;
 export const BLUR_PER_DEPTH = 21;
 /** The farthest a cell wanders from its place, in CSS px at full scale. */
 const DRIFT = 9;

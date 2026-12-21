@@ -61,6 +61,7 @@ export function Stained({ band, children }: { band: keyof typeof BANDS; children
             }
           />
         ))}
+        <span className={styles.grain} />
       </div>
       {children}
     </div>

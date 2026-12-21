@@ -7,7 +7,8 @@ export const LOCALES: readonly Locale[] = ['de', 'en'];
 export type Domain = 'quant' | 'ml' | 'law' | 'access';
 export const DOMAINS: readonly Domain[] = ['quant', 'ml', 'law', 'access'];
 
-export type Status = 'live' | 'wip';
+/** `prototype` is finished but not running anywhere, such as a hackathon project. */
+export type Status = 'live' | 'wip' | 'prototype';
 
 export type LogoTone = 'colour' | 'mono' | 'tile';
 
@@ -116,6 +117,7 @@ export type Dict = {
     site: string;
     statusLive: string;
     statusWip: string;
+    statusPrototype: string;
     defaultPendingNote: string;
   };
   skills: { index: string; label: string; groups: SkillGroup[] };
