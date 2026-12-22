@@ -30,7 +30,6 @@ export function Cv({ dict, locale }: { dict: Dict; locale: Locale }) {
         index={dict.cv.index}
         label={dict.cv.label}
         id="cv-heading"
-        count={cv.length}
       />
       <div className={styles.groups}>
         {CV_GROUPS.map((group) => {

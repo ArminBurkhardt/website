@@ -2,7 +2,7 @@
 .wrap {
   position: relative;
   display: grid;
-  grid-template-columns: var(--margin-col) minmax(0, 1fr) auto;
+  grid-template-columns: var(--margin-col) minmax(0, 1fr);
   column-gap: var(--col-gap);
   align-items: baseline;
   padding-top: 1.1rem;
@@ -47,22 +47,13 @@
   line-height: 1.08;
 }
 
-.count {
-  text-transform: none;
-  letter-spacing: 0.06em;
-}
-
 @media (max-width: 720px) {
   .wrap {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 0.5rem;
   }
 
   .wrap::before {
     left: 0;
-  }
-
-  .mark {
-    grid-column: 1 / -1;
   }
 }

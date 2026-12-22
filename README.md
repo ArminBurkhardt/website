@@ -189,8 +189,7 @@ open graph image is the exception; it reads static woff files from `@fontsource`
 
 - **Margin column**: `--margin-col` holds the `01` section numbers, CV group labels, project
   numbers and skill labels. Text starts on one shared line to the right of it.
-- **Section heads**: a hairline with a registration tick, the mark, the heading and a count set
-  like a figure legend (`n = 5`) where the section is a list.
+- **Section heads**: a hairline with a registration tick, the mark and the heading.
 - **Projects**: an index with a fixed readout of domain, year and status per row. A row opens
   into its sheet in the text column.
 - **CV**: period, rail, entry. The rail is a ruler with one long tick per entry. It is a ruling
