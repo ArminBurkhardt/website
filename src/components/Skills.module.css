@@ -1,0 +1,65 @@
+.section {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  padding-block: var(--section-gap);
+}
+
+.groups {
+  margin: 0;
+  opacity: 0;
+  transition: opacity 700ms var(--ease) 120ms;
+}
+
+.section[data-revealed='true'] .groups {
+  opacity: 1;
+}
+
+/* A taxonomy table: group label in the margin column, its members ruled off beside it. */
+.group {
+  display: grid;
+  grid-template-columns: var(--margin-col) minmax(0, 1fr);
+  column-gap: var(--col-gap);
+  align-items: baseline;
+  padding: 1.15rem 0 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.group:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.label {
+  margin: 0;
+  color: var(--fg);
+}
+
+.value {
+  margin: 0;
+  /* Clips the divider that would otherwise lead every wrapped line. */
+  overflow: hidden;
+}
+
+.items {
+  margin: 0 0 0 -0.9rem;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.45rem;
+}
+
+.item {
+  margin-left: -1px;
+  padding-inline: 0.9rem;
+  border-left: 1px solid var(--rule-strong);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 720px) {
+  .group {
+    grid-template-columns: 1fr;
+    row-gap: 0.7rem;
+  }
+}

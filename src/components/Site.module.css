@@ -13,3 +13,16 @@
   left: var(--gutter);
   top: 0.75rem;
 }
+
+/*
+ * The ground of the page. The stains of the colour field multiply or screen against this
+ * background, so it has to be painted here, inside the stacking context they live in. The
+ * clip keeps the stains, which reach past the side edges, from widening the page.
+ */
+.main {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--bg);
+  transition: background-color var(--dur) var(--ease);
+}

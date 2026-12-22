@@ -1,0 +1,27 @@
+/*
+ * One out-of-focus stain: a soft radial gradient of `--c`, `--w` by `--h`, centred on
+ * `--x`, `--y` of its container. Nothing is blurred at runtime. It stains the paper
+ * (multiply) and glows in the darkroom (screen), so it needs a ground to blend against.
+ */
+.form {
+  position: absolute;
+  left: calc(var(--x) - var(--w) / 2);
+  top: calc(var(--y) - var(--h) / 2);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  /* A gaussian-like falloff: a plain two-stop gradient shows its edge. */
+  background: radial-gradient(
+    closest-side,
+    var(--c) 0%,
+    color-mix(in srgb, var(--c) 93%, transparent) 15%,
+    color-mix(in srgb, var(--c) 75%, transparent) 30%,
+    color-mix(in srgb, var(--c) 52%, transparent) 45%,
+    color-mix(in srgb, var(--c) 30%, transparent) 60%,
+    color-mix(in srgb, var(--c) 13%, transparent) 75%,
+    color-mix(in srgb, var(--c) 4%, transparent) 88%,
+    transparent 100%
+  );
+  mix-blend-mode: var(--stain-blend);
+  pointer-events: none;
+}

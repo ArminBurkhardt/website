@@ -32,6 +32,15 @@ test('optional cv fields are filled in both locales or neither', () => {
   }
 });
 
+test('bullet points come in both locales with equal counts', () => {
+  for (const entry of cv) {
+    assert.equal(entry.de.points?.length, entry.en.points?.length, `${entry.id}.points drift`);
+    for (const point of [...(entry.de.points ?? []), ...(entry.en.points ?? [])]) {
+      assert.ok(point.trim().length > 0, `${entry.id} empty point`);
+    }
+  }
+});
+
 test('entries are listed in group order', () => {
   const ranks = cv.map((entry) => CV_GROUPS.indexOf(entry.group));
   assert.ok(!ranks.includes(-1), 'unknown group');

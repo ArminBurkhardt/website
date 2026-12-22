@@ -18,11 +18,12 @@ export default function NotFound() {
   return (
     <Shell lang={DEFAULT_LOCALE}>
       <main className={styles.wrap}>
-        <p className="mono">404</p>
+        <p className={`mono ${styles.code}`}>404</p>
         <h1 className={styles.title}>{dict.notFound.heading}</h1>
         <p className={styles.body}>{dict.notFound.body}</p>
         <Link className={styles.link} href="/">
-          {dict.notFound.home} <span aria-hidden="true">↗</span>
+          <span aria-hidden="true">←</span>
+          <span className={styles.linkText}>{dict.notFound.home}</span>
         </Link>
       </main>
     </Shell>

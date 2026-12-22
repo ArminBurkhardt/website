@@ -50,10 +50,10 @@ test('a wip project with no links supplies a pending note in both locales', () =
   }
 });
 
-test('the four expected projects are present in order', () => {
+test('the expected projects are present in order', () => {
   assert.deepEqual(
     projects.map((p) => p.id),
-    ['tqs', 'mike-t-ai-son', 'tiny-moe-llm', 'assist'],
+    ['pit-twin', 'tqs', 'mike-t-ai-son', 'tiny-moe-llm', 'assist'],
   );
 });
 

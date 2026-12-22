@@ -1,0 +1,104 @@
+/* Mark and name on one line. A logo keeps a fixed height and a capped width, so square marks
+   and wide wordmarks take up about the same room; a drawn icon is always 24px square. */
+.line {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 100%;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link .text {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  /* Mixed from the text colour, so the rule follows wherever that goes. */
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition:
+    text-underline-offset var(--dur-fast) ease-out,
+    text-decoration-color var(--dur-fast) ease-out;
+}
+
+.link:hover .text,
+.link:focus-visible .text {
+  text-underline-offset: 0.34em;
+  text-decoration-color: currentColor;
+}
+
+/*
+ * A logo shows its own colours at all times. Only a one-colour mark is drawn in the text ink
+ * (black on paper, white in the darkroom), as its own black would vanish on the dark ground.
+ */
+.logo {
+  --logo-invert: 1;
+  flex: none;
+  /* Centred on the first line of the name: (1.5 * 0.9375rem - 1.375rem) / 2. */
+  margin-top: 0.015625rem;
+  width: auto;
+  height: var(--org-logo-height, 1.375rem);
+  max-width: var(--org-logo-max-width, 4.5rem);
+  object-fit: contain;
+}
+
+:global(:root[data-theme='light']) .logo {
+  --logo-invert: 0;
+}
+
+.logo[data-tone='mono'] {
+  filter: grayscale(1) brightness(0) invert(var(--logo-invert));
+}
+
+/* The tile is as dark as the darkroom ground, so a hairline marks its edge there. */
+:global(:root:not([data-theme='light'])) .logo[data-tone='tile'] {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--rule-strong);
+}
+
+/* Dark lines vanish on the darkroom ground, so the coloured mark gets a slip of paper. */
+:global(:root:not([data-theme='light'])) .logo[data-chip='true'] {
+  background-color: #f5f2ec;
+  box-shadow: 0 0 0 3px #f5f2ec;
+  border-radius: 2px;
+}
+
+/* A drawn icon, always in the signal colour; hover and focus turn it to the accent. It sits a
+   little above the first line's centre, as it is taller than the line, and is pulled back so
+   the line keeps its height. */
+.icon {
+  flex: none;
+  display: block;
+  width: var(--org-icon-size, 1.5rem);
+  height: var(--org-icon-size, 1.5rem);
+  margin-block: -0.046875rem;
+  color: var(--signal);
+  transition: color 150ms ease-out;
+}
+
+/* A larger icon keeps about the same line weight in pixels. */
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke-width: var(--org-icon-stroke, 1.65);
+}
+
+.link:hover .icon,
+.link:focus-visible .icon,
+.pair:has(.link:hover, .link:focus-visible) .icon {
+  color: var(--accent);
+}
+
+/* Marker class for an element that holds a separated mark and name; see `orgPairClass`. */
+.pair {
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link .text,
+  .icon {
+    transition: none;
+  }
+}

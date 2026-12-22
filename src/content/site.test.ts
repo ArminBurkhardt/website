@@ -53,14 +53,14 @@ test('getDict returns the requested locale', () => {
 
 test('section indices count up in page order', () => {
   for (const locale of LOCALES) {
-    const { intro, projects, cv, links } = dictionaries[locale];
+    const { intro, projects, cv, skills, links } = dictionaries[locale];
     assert.deepEqual(
-      [intro.index, projects.index, cv.index, links.index],
-      ['01', '02', '03', '04'],
+      [intro.index, projects.index, cv.index, skills.index, links.index],
+      ['01', '02', '03', '04', '05'],
     );
   }
 });
 
-test('each locale supplies exactly four facts', () => {
-  for (const locale of LOCALES) assert.equal(dictionaries[locale].intro.facts.length, 4);
+test('each locale supplies exactly five facts', () => {
+  for (const locale of LOCALES) assert.equal(dictionaries[locale].intro.facts.length, 5);
 });

@@ -10,6 +10,7 @@
   transform-origin: left;
 }
 
+/* A running head: wordmark left, controls right, ruled off from the page. */
 .header {
   position: fixed;
   inset: 0 0 auto 0;
@@ -18,19 +19,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.25rem var(--gutter);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  /* Lines the wordmark and controls up with the content column on wide screens. */
+  padding: 0.85rem max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  transition: background-color var(--dur) var(--ease);
 }
 
 .wordmark {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  font-weight: 500;
   letter-spacing: -0.01em;
+  line-height: 1;
   text-decoration: none;
   color: var(--fg);
-  transition: color var(--dur) var(--ease);
+  transition: color var(--dur-fast) ease-out;
 }
 
 .wordmark:hover {
@@ -40,47 +45,102 @@
 .controls {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.1rem;
 }
 
 .control {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
   background: none;
   border: 0;
-  padding: 0.35rem;
+  padding: 0;
   color: var(--fg-muted);
-  font-size: 0.875rem;
-  line-height: 1;
   cursor: pointer;
-  transition: color var(--dur) var(--ease);
+  transition: color var(--dur-fast) ease-out;
 }
 
 .control:hover {
   color: var(--fg);
 }
 
+/* A half-filled disc: drawn in CSS from the theme attribute, so it is right before
+   hydration and never swaps glyphs. The filled half turns over with the theme. */
+.themeIcon {
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+  transition: transform var(--dur) var(--ease);
+}
+
+:global(:root[data-theme='light']) .themeIcon {
+  transform: rotate(180deg);
+}
+
 .locales {
   display: inline-flex;
   align-items: center;
-  color: var(--fg-muted);
+  gap: 0.4rem;
+  color: var(--fg);
 }
 
 .localeLink {
-  text-decoration: none;
+  padding: 0.3rem 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: transparent;
   color: var(--fg-faint);
-  transition: color var(--dur) var(--ease);
+  transition:
+    color var(--dur-fast) ease-out,
+    text-decoration-color var(--dur-fast) ease-out;
 }
 
 .localeLink:hover {
   color: var(--fg);
+  text-decoration-color: currentColor;
 }
 
+/* Position readout: one tick per section, the current one drawn long and in the signal. */
 .marker {
   position: fixed;
   right: var(--gutter);
-  bottom: 1.25rem;
+  bottom: 1.1rem;
   z-index: 10;
   margin: 0;
-  transition: opacity 250ms var(--ease);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.85rem;
+  padding: 0.35rem 0;
+  /* With no ground of its own it lies straight on the stains, so it takes the full ink. */
+  color: var(--fg);
+  /* It floats over rows as they scroll past and must not swallow their clicks. */
+  pointer-events: none;
+}
+
+.ticks {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 11px;
+  padding-bottom: 2px;
+}
+
+.tick {
+  width: 1px;
+  height: 5px;
+  background: var(--rule-strong);
+  transition:
+    height 260ms var(--ease),
+    background-color 260ms var(--ease);
+}
+
+.tick[data-active='true'] {
+  height: 11px;
+  background: var(--signal);
 }
 
 @media (max-width: 720px) {

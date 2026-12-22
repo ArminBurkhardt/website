@@ -1,8 +1,9 @@
 'use client';
 
 import { useId, type CSSProperties } from 'react';
+import { ORG_MARKS } from '@/config/site';
 import type { Dict, Locale, Project } from '@/content/types';
-import { useLatticeHover } from './Lattice/LatticeContext';
+import { OrgLink } from './OrgLink';
 import styles from './ProjectRow.module.css';
 
 export function ProjectRow({
@@ -22,9 +23,13 @@ export function ProjectRow({
 }) {
   const panelId = useId();
   const copy = project[locale];
-  const { setDomain } = useLatticeHover();
   const hasLinks = project.links.repo !== null || project.links.site !== null;
   const note = copy.pendingNote ?? dict.projects.defaultPendingNote;
+  const status = {
+    live: dict.projects.statusLive,
+    wip: dict.projects.statusWip,
+    prototype: dict.projects.statusPrototype,
+  }[project.status];
 
   return (
     <li
@@ -32,8 +37,6 @@ export function ProjectRow({
       data-testid="project-row"
       data-open={open}
       style={{ '--i': index } as CSSProperties}
-      onPointerEnter={() => setDomain(project.domain)}
-      onPointerLeave={() => setDomain(null)}
     >
       <button
         type="button"
@@ -41,20 +44,19 @@ export function ProjectRow({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        onFocus={() => setDomain(project.domain)}
-        onBlur={() => setDomain(null)}
       >
         <span className={`mono ${styles.index}`} aria-hidden="true">
-          · {String(index + 1).padStart(2, '0')}
+          {String(index + 1).padStart(2, '0')}
         </span>
         <span className={styles.headline}>
           <span className={styles.title}>{copy.title}</span>
           <span className={styles.tagline}>{copy.tagline}</span>
         </span>
         <span className={`mono ${styles.meta}`}>
+          <span className={styles.domain}>{dict.domains[project.domain]}</span>
           <span>{project.year}</span>
           <span data-status={project.status} className={styles.status}>
-            {project.status === 'wip' ? dict.projects.statusWip : dict.projects.statusLive}
+            {status}
           </span>
         </span>
         <span className={styles.sign} aria-hidden="true" />
@@ -97,6 +99,17 @@ export function ProjectRow({
             </p>
           ) : (
             <p className={`mono ${styles.note}`}>{note}</p>
+          )}
+          {project.org && ORG_MARKS === 'mixed' && (
+            <p className={styles.org}>
+              <OrgLink
+                url={project.org.url}
+                logo={project.org.logo}
+                name={project.org.name}
+                locale={locale}
+                newTab={dict.a11y.newTab}
+              />
+            </p>
           )}
         </div>
       </div>

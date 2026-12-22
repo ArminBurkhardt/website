@@ -1,0 +1,67 @@
+/*
+ * The page below the hero. `main` is the ground the stains blend against (see
+ * Site.module.css); a band only gives them something to be placed in. Neither the band nor
+ * the wrapper may become a stacking context, or the stains would lose that ground.
+ */
+.band {
+  position: relative;
+}
+
+.stains {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Behind the text of the band. The sizes have a floor, so a phone gets a field and not dots. */
+.stain {
+  z-index: -1;
+  --w: max(calc(var(--w-vw) * 1vw), 26rem);
+  --h: max(calc(var(--h-vw) * 1vw), 34rem);
+  opacity: calc(var(--page-stain-strength) * var(--weight));
+}
+
+/*
+ * Below the full page width there are no margins left for the colour: the text comes up
+ * to the stains on a tablet, and on a phone it runs right over their centres.
+ */
+@media (max-width: 1100px) {
+  .stain {
+    opacity: calc(var(--page-stain-strength) * var(--weight) * 0.72);
+  }
+}
+
+@media (max-width: 720px) {
+  .stain {
+    opacity: calc(var(--page-stain-strength) * var(--weight) * 0.5);
+  }
+}
+
+/*
+ * The grain of the hero, carried down the page. The stains are wide and pale, so at 8 bits
+ * they would show as rings; the noise breaks the steps up.
+ */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fg);
+  opacity: calc(var(--stain-grain) * 0.7);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.stain[data-tone='eosin'] {
+  --c: var(--stain-eosin);
+}
+
+.stain[data-tone='rose'] {
+  --c: var(--stain-rose);
+}
+
+.stain[data-tone='violet'] {
+  --c: var(--stain-violet);
+}
+
+.stain[data-tone='indigo'] {
+  --c: var(--stain-indigo);
+}

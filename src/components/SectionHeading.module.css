@@ -1,31 +1,59 @@
+/* A ruled head: hairline across the page, the section mark hanging in the margin column. */
 .wrap {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--margin-col) minmax(0, 1fr);
+  column-gap: var(--col-gap);
   align-items: baseline;
-  gap: 1.25rem;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
-}
-
-.index {
-  flex: none;
-}
-
-.label {
-  margin: 0;
-  flex: none;
-  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  padding-top: 1.1rem;
+  margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
 }
 
 .rule {
-  flex: 1;
+  position: absolute;
+  inset: 0 0 auto 0;
   height: 1px;
-  background: var(--rule);
+  background: var(--rule-strong);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 900ms var(--ease) 120ms;
+  transition: transform 800ms var(--ease);
+}
+
+/* Registration tick where the margin column ends. */
+.wrap::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: calc(var(--margin-col) + var(--col-gap) / 2);
+  width: 1px;
+  height: 9px;
+  background: var(--rule-strong);
 }
 
 :global(section[data-revealed='true']) .rule {
   transform: scaleX(1);
+}
+
+.mark {
+  color: var(--accent);
+}
+
+.label {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.08;
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  .wrap::before {
+    left: 0;
+  }
 }

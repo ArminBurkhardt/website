@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_THEME } from '@/config/site';
+import { DEFAULT_THEME, THEME_COLOR } from '@/config/site';
 
 export type Theme = 'dark' | 'light';
 
@@ -10,12 +10,19 @@ function readTheme(): Theme {
   return attr === 'light' || attr === 'dark' ? attr : DEFAULT_THEME;
 }
 
+/** The static export bakes in the default theme's colour; this follows the live theme. */
+function syncThemeColor(theme: Theme) {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
+}
+
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setTheme(readTheme());
+    const initial = readTheme();
+    setTheme(initial);
+    syncThemeColor(initial);
     setMounted(true);
   }, []);
 
@@ -23,6 +30,7 @@ export function useTheme() {
     setTheme((current) => {
       const next: Theme = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
+      syncThemeColor(next);
       try {
         localStorage.setItem('theme', next);
       } catch {
