@@ -130,28 +130,29 @@ void main() {
     float nucleus = (1.0 - smoothstep(-bn, bn, dn))
       * mix(0.2, 0.5, sharp) * (1.0 + 0.6 * sharp * chromatin);
 
-    // What only shows close to focus.
-    float near = 1.0 - smoothstep(3.5 * g, 12.0 * g, b);
+    // What only shows close to focus. It stays faint and soft, so it never draws the eye
+    // away from the text.
+    float near = 0.5 * (1.0 - smoothstep(4.5 * g, 12.0 * g, b));
     if (near > 0.0 && d < 0.0) {
       float inside = smoothstep(4.0 * g, 11.0 * g, -d);
       float outside = smoothstep(2.0 * g, 7.0 * g, dn);
       float plasm = inside * outside * near;
 
       // The inner leaf of the membrane.
-      rim += 0.15 * near * stroke(d + 8.0 * g, 1.7 * g) * along;
+      rim += 0.15 * near * stroke(d + 8.0 * g, 2.8 * g) * along;
 
       // Folds of the endoplasmic reticulum, stacked around one side of the nucleus.
       float side = smoothstep(-0.25, 0.75, cos(atan(q.y, q.x) - seed * 1.3));
       float fold = dn / (5.2 * g) + 1.5 * noise(q / (17.0 * g) + seed) + 0.3 * sin(3.0 * ang + seed);
-      float sheet = pow(0.5 + 0.5 * cos(6.2832 * fold), 3.0);
+      float sheet = pow(0.5 + 0.5 * cos(6.2832 * fold), 1.6);
       float gaps = smoothstep(0.28, 0.55, noise(q / (9.0 * g) + seed * 5.0));
       nucleus += 0.4 * plasm * side * sheet * gaps * (1.0 - smoothstep(0.16 * r, 0.32 * r, dn));
 
       // Vesicles: small rings of different sizes, some of them filled.
       vec2 v = scatter(p / (13.0 * g) + seed * 9.0);
       float size = 0.09 + 0.2 * fract(v.y * 7.3);
-      float vesicle = stroke(v.x - size, 0.085) + step(0.62, v.y) * (1.0 - smoothstep(size - 0.08, size + 0.04, v.x));
-      rim += 0.27 * plasm * vesicle * step(0.3, v.y) * (1.0 - 0.7 * side * step(dn, 0.3 * r));
+      float vesicle = stroke(v.x - size, 0.16) + step(0.62, v.y) * (1.0 - smoothstep(size - 0.14, size + 0.1, v.x));
+      rim += 0.2 * plasm * vesicle * step(0.3, v.y) * (1.0 - 0.7 * side * step(dn, 0.3 * r));
 
       // Mitochondria: a few beans with folds across, lying along the outline.
       for (int k = 0; k < 6; k++) {
@@ -165,19 +166,19 @@ void main() {
         float half_ = 0.085 * r;
         float thick = 0.045 * r + 1.2 * g;
         float bean = length(vec2(max(abs(l.x) - half_, 0.0), l.y)) - thick;
-        float hull = stroke(bean, 1.5 * g);
-        float cristae = (1.0 - smoothstep(-2.0 * g, 0.0, bean)) * (0.45 + 0.55 * cos(l.x * 1.7 / g + 1.6 * sin(l.y * 0.6 / g)));
+        float hull = stroke(bean, 2.4 * g);
+        float cristae = (1.0 - smoothstep(-3.0 * g, 1.0 * g, bean)) * (0.5 + 0.3 * cos(l.x * 1.7 / g + 1.6 * sin(l.y * 0.6 / g)));
         nucleus += plasm * (0.3 * hull + 0.2 * max(cristae, 0.0));
       }
 
       // The envelope of the nucleus, with its pores, and the nucleolus inside.
-      float pores = 0.72 + 0.28 * cos(atan(q.y, q.x) * floor(rn / (2.2 * g)));
-      nucleus += 0.34 * near * stroke(dn + 1.5 * g, 1.9 * g) * pores;
+      float pores = 0.86 + 0.14 * cos(atan(q.y, q.x) * floor(rn / (2.2 * g)));
+      nucleus += 0.34 * near * stroke(dn + 1.5 * g, 2.9 * g) * pores;
       vec2 o = q - rn * 0.3 * vec2(cos(seed * 4.0), sin(seed * 4.0));
-      nucleus += 0.55 * near * (1.0 - smoothstep(0.16 * rn, 0.34 * rn, length(o)));
+      nucleus += 0.55 * near * (1.0 - smoothstep(0.1 * rn, 0.42 * rn, length(o)));
       // Chromatin gathers in threads.
       float thread = 1.0 - abs(2.0 * noise(q / (4.6 * g) + seed * 4.0) - 1.0);
-      nucleus += 0.32 * near * (1.0 - smoothstep(-5.0 * g, -1.0 * g, dn)) * smoothstep(0.72, 0.98, thread);
+      nucleus += 0.32 * near * (1.0 - smoothstep(-5.0 * g, -1.0 * g, dn)) * smoothstep(0.55, 1.0, thread);
     }
 
     aCyto += cyto * aux.y;
