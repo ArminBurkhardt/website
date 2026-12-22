@@ -4,13 +4,10 @@ export function SectionHeading({
   index,
   label,
   id,
-  count,
 }: {
   index: string;
   label: string;
   id: string;
-  /** Sample size of the section, set like a figure legend: `n = 5`. */
-  count?: number;
 }) {
   return (
     <div className={styles.wrap}>
@@ -21,11 +18,6 @@ export function SectionHeading({
       <h2 id={id} className={styles.label}>
         {label}
       </h2>
-      {count !== undefined && (
-        <span className={`mono ${styles.count}`} aria-hidden="true">
-          n = {count}
-        </span>
-      )}
     </div>
   );
 }

@@ -3,7 +3,9 @@ import { BULGE, FRINGE } from './geometry';
 /**
  * One quad, one pass. Every cell is a distance field seen through a lens: its body, its
  * membrane and its nucleus are edges whose softness is the cell's blur, so a cell far from
- * the focal plane spreads into a disc of light and a near one gathers into a soft cell.
+ * the focal plane spreads into a disc of light and a near one gathers into a soft cell. Only a
+ * cell close to focus shows what is inside it: a double membrane, vesicles, mitochondria, the
+ * folds around the nucleus and a nucleolus. They fade in with the focus, as under a real lens.
  * The output is premultiplied colour over nothing; the canvas blends like the stains do.
  */
 export const MAX_CELLS = 10;
@@ -42,6 +44,29 @@ float noise(vec2 p) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+/** Distance to the nearest of a set of scattered points, one per grid cell; y is its random size. */
+vec2 scatter(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 best = vec2(8.0, 0.0);
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 o = vec2(float(x), float(y));
+      float h = hash(i + o + 3.7);
+      vec2 at = o + 0.2 + 0.6 * vec2(h, hash(i + o + 11.3)) - f;
+      float away = length(at);
+      if (away < best.x) best = vec2(away, h);
+    }
+  }
+  return best;
+}
+
+/** A soft line of half width w around zero. */
+float stroke(float d, float w) {
+  float m = d / w;
+  return exp(-m * m);
 }
 
 void main() {
@@ -85,7 +110,7 @@ void main() {
     float cyto = body * tone * mix(0.105, 0.21, sharp) * (1.0 + 0.5 * sharp * sharp * grainy);
 
     // Membrane: never a line. Its width is the blur, and it gives the far discs their rim.
-    float w = sqrt(14.0 * g * g + 0.42 * b * b);
+    float w = sqrt(5.0 * g * g + 0.42 * b * b);
     float m = (d + 0.55 * w) / w;
     float band = exp(-m * m) * pow(3.74 * g / w, 0.55);
     band *= 1.0 - smoothstep(0.45 * (b + fringe), b + fringe, d);
@@ -104,6 +129,57 @@ void main() {
     float chromatin = noise(q / (rn * 0.42) + seed * 3.0) - 0.5;
     float nucleus = (1.0 - smoothstep(-bn, bn, dn))
       * mix(0.2, 0.5, sharp) * (1.0 + 0.6 * sharp * chromatin);
+
+    // What only shows close to focus. It stays faint and soft, so it never draws the eye
+    // away from the text.
+    float near = 0.5 * (1.0 - smoothstep(4.5 * g, 12.0 * g, b));
+    if (near > 0.0 && d < 0.0) {
+      float inside = smoothstep(4.0 * g, 11.0 * g, -d);
+      float outside = smoothstep(2.0 * g, 7.0 * g, dn);
+      float plasm = inside * outside * near;
+
+      // The inner leaf of the membrane.
+      rim += 0.15 * near * stroke(d + 8.0 * g, 2.8 * g) * along;
+
+      // Folds of the endoplasmic reticulum, stacked around one side of the nucleus.
+      float side = smoothstep(-0.25, 0.75, cos(atan(q.y, q.x) - seed * 1.3));
+      float fold = dn / (5.2 * g) + 1.5 * noise(q / (17.0 * g) + seed) + 0.3 * sin(3.0 * ang + seed);
+      float sheet = pow(0.5 + 0.5 * cos(6.2832 * fold), 1.6);
+      float gaps = smoothstep(0.28, 0.55, noise(q / (9.0 * g) + seed * 5.0));
+      nucleus += 0.4 * plasm * side * sheet * gaps * (1.0 - smoothstep(0.16 * r, 0.32 * r, dn));
+
+      // Vesicles: small rings of different sizes, some of them filled.
+      vec2 v = scatter(p / (13.0 * g) + seed * 9.0);
+      float size = 0.09 + 0.2 * fract(v.y * 7.3);
+      float vesicle = stroke(v.x - size, 0.16) + step(0.62, v.y) * (1.0 - smoothstep(size - 0.14, size + 0.1, v.x));
+      rim += 0.2 * plasm * vesicle * step(0.3, v.y) * (1.0 - 0.7 * side * step(dn, 0.3 * r));
+
+      // Mitochondria: a few beans with folds across, lying along the outline.
+      for (int k = 0; k < 6; k++) {
+        float fk = float(k);
+        float at = seed * 1.9 + fk * 1.0472 + 0.2 * sin(seed + fk * 2.6);
+        vec2 dir = vec2(cos(at), sin(at));
+        vec2 c = p - dir * r * (0.7 + 0.07 * sin(fk * 3.1 + seed));
+        float lie = at + 1.5708 + 0.7 * sin(fk * 1.7 + seed);
+        vec2 l = vec2(c.x * cos(lie) + c.y * sin(lie), -c.x * sin(lie) + c.y * cos(lie));
+        l.y += 0.9 * l.x * l.x / r;
+        float half_ = 0.085 * r;
+        float thick = 0.045 * r + 1.2 * g;
+        float bean = length(vec2(max(abs(l.x) - half_, 0.0), l.y)) - thick;
+        float hull = stroke(bean, 2.4 * g);
+        float cristae = (1.0 - smoothstep(-3.0 * g, 1.0 * g, bean)) * (0.5 + 0.3 * cos(l.x * 1.7 / g + 1.6 * sin(l.y * 0.6 / g)));
+        nucleus += plasm * (0.3 * hull + 0.2 * max(cristae, 0.0));
+      }
+
+      // The envelope of the nucleus, with its pores, and the nucleolus inside.
+      float pores = 0.86 + 0.14 * cos(atan(q.y, q.x) * floor(rn / (2.2 * g)));
+      nucleus += 0.34 * near * stroke(dn + 1.5 * g, 2.9 * g) * pores;
+      vec2 o = q - rn * 0.3 * vec2(cos(seed * 4.0), sin(seed * 4.0));
+      nucleus += 0.55 * near * (1.0 - smoothstep(0.1 * rn, 0.42 * rn, length(o)));
+      // Chromatin gathers in threads.
+      float thread = 1.0 - abs(2.0 * noise(q / (4.6 * g) + seed * 4.0) - 1.0);
+      nucleus += 0.32 * near * (1.0 - smoothstep(-5.0 * g, -1.0 * g, dn)) * smoothstep(0.55, 1.0, thread);
+    }
 
     aCyto += cyto * aux.y;
     aRim += rim * aux.y;

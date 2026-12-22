@@ -118,6 +118,12 @@
   box-shadow: inset 0 0 0 1px currentColor;
 }
 
+/* A prototype: finished, but not running. A ring in the ink of the readout. */
+.status[data-status='prototype']::before {
+  background: none;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
 .sign {
   position: relative;
   align-self: start;

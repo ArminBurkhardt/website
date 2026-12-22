@@ -57,6 +57,7 @@ const de: Dict = {
     site: 'Website',
     statusLive: 'Live',
     statusWip: 'In Arbeit',
+    statusPrototype: 'Prototyp',
     defaultPendingNote: 'Das Repository wird bald veröffentlicht.',
   },
   skills: {
@@ -162,6 +163,7 @@ const en: Dict = {
     site: 'Website',
     statusLive: 'Live',
     statusWip: 'In progress',
+    statusPrototype: 'Prototype',
     defaultPendingNote: 'The repository will be published soon.',
   },
   skills: {
